@@ -1,0 +1,9 @@
+# Databases and real listening data
+*.db*
+export/
+
+# Secrets
+.env
+
+# Build output
+target/
