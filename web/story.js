@@ -92,6 +92,7 @@ function fillSlides(report) {
   setText(".since", report.partial_year ? `Recorded since ${formatDate(report.recording_started)}` : "");
 
   setText("#time .minutes", number(report.estimated_minutes));
+  setText("#time .minutes + .unit", `estimated ${report.estimated_minutes === 1 ? "minute" : "minutes"}`);
   setText("#time .plays", playCount(report.total_plays));
 
   fillList("#songs", report.top_songs);
