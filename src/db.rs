@@ -16,10 +16,12 @@ pub struct User {
 
 /// Opens a snapshot without writing anything to the file or its folder.
 pub fn open_snapshot(path: &str) -> Result<Connection, Box<dyn Error>> {
-    if !fs::metadata(path)
+    // The full path without symlinks, because SQLite keeps the WAL file next to the real database.
+    let path = fs::canonicalize(path)
         .map_err(|e| format!("cannot open database {path}: {e}"))?
-        .is_file()
-    {
+        .display()
+        .to_string();
+    if !fs::metadata(&path)?.is_file() {
         return Err(format!("cannot open database {path}: not a file").into());
     }
     // `immutable` below makes SQLite skip the WAL file, so recent plays would be missed.
@@ -135,7 +137,7 @@ fn load_genres(db: &Connection) -> rusqlite::Result<HashMap<String, Vec<String>>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::fs::{PermissionsExt, symlink};
 
     /// The parts of the Navidrome schema that this file reads.
     const TABLES: &str = "
@@ -186,6 +188,27 @@ mod tests {
         assert!(find_user(&db, "nobody").unwrap().is_none());
 
         fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_live_database_is_refused_even_through_a_symlink() {
+        let folder = std::env::temp_dir().join(format!("navirewind live {}", std::process::id()));
+        fs::create_dir(&folder).unwrap();
+        let file = folder.join("navidrome.db");
+        let link = folder.join("link.db");
+        symlink(&file, &link).unwrap();
+        // While this connection stays open, its changes stay in the WAL file.
+        let live = Connection::open(&file).unwrap();
+        live.execute_batch(&format!("PRAGMA journal_mode = WAL; {TABLES}"))
+            .unwrap();
+
+        for path in [&file, &link] {
+            let error = open_snapshot(path.to_str().unwrap()).unwrap_err();
+            assert!(error.to_string().contains("live database"), "{error}");
+        }
+
+        drop(live);
         fs::remove_dir_all(&folder).unwrap();
     }
 
