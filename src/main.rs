@@ -1,4 +1,5 @@
 mod db;
+mod demo;
 mod server;
 mod stats;
 
@@ -10,17 +11,18 @@ use chrono_tz::Tz;
 
 const DEFAULT_PORT: u16 = 4600;
 
-const USAGE: &str = "usage: navirewind <COMMAND> --year <YEAR>
+const USAGE: &str = "usage: navirewind <COMMAND>
 
 Commands:
-  report  print the report as JSON
-  serve   show the report as slides in the browser
+  report --year <YEAR>              print the report as JSON
+  serve --year <YEAR>               show the report as slides in the browser
+  demo                              show slides with made-up data; needs no database
 
 Settings come from environment variables:
   DB_PATH  path to a snapshot of navidrome.db
   ND_USER  Navidrome username to report on
   TZ_NAME  time zone name (default: Asia/Kolkata)
-  PORT     port for serve (default: 4600)";
+  PORT     port for serve and demo (default: 4600)";
 
 fn main() -> ExitCode {
     match run() {
@@ -45,6 +47,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             let port = port_setting()?;
             server::serve(&load_report(year)?, port)
         }
+        ["demo"] => server::serve(&demo::report(), port_setting()?),
         _ => Err(USAGE.into()),
     }
 }
