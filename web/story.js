@@ -6,7 +6,15 @@ const find = (selector) => document.querySelector(selector);
 function setText(selector, text) {
   for (const element of document.querySelectorAll(selector)) {
     element.textContent = text;
+    if (element.classList.contains("fit")) measure(element);
   }
+}
+
+// Gives style.css what it needs to size large text.
+function measure(element) {
+  const words = element.textContent.split(/\s+/);
+  element.style.setProperty("--length", element.textContent.length);
+  element.style.setProperty("--longest-word", Math.max(...words.map((word) => word.length)));
 }
 
 function addElement(parent, tag, text = "") {
@@ -21,13 +29,9 @@ const number = (value) => value.toLocaleString("en");
 const playCount = (plays) => `${number(plays)} ${plays === 1 ? "play" : "plays"}`;
 
 // Report dates have no time zone, so UTC here keeps them on the same day.
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const formatDate = (date) => dateFormat.format(new Date(date));
+const formatDay = (date) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const formatDate = (date) => `${formatDay(date)} ${date.slice(0, 4)}`;
 
 // 0 becomes "12 am" and 15 becomes "3 pm".
 const formatHour = (hour) => `${hour % 12 || 12} ${hour < 12 ? "am" : "pm"}`;
@@ -83,16 +87,21 @@ function fillSummary(report) {
 
 // Fills every slide and returns the ones that have data, in page order.
 function fillSlides(report) {
-  setText(".username", report.username);
+  setText(".owner", `${report.username}’s`);
   setText(".year", report.year);
   setText(".since", report.partial_year ? `Recorded since ${formatDate(report.recording_started)}` : "");
 
   setText("#time .minutes", number(report.estimated_minutes));
-  setText("#time .plays", number(report.total_plays));
+  setText("#time .plays", playCount(report.total_plays));
 
   fillList("#songs", report.top_songs);
   fillList("#albums", report.top_albums);
   fillList("#genres", report.top_genres);
+  document.querySelectorAll("#genres li").forEach((row, index) => {
+    const bar = addElement(row, "span");
+    bar.className = "bar";
+    bar.style.setProperty("--share", report.top_genres[index].plays / report.top_genres[0].plays);
+  });
 
   if (report.top_artist) {
     setText("#artist .name", report.top_artist.name);
@@ -100,10 +109,11 @@ function fillSlides(report) {
   }
 
   const { busiest_day: busiest, longest_streak: streak } = report;
-  setText("#days .busiest", formatDate(busiest.date));
+  setText("#days .busiest", formatDay(busiest.date));
   setText("#days .busiest-plays", playCount(busiest.plays));
-  setText("#days .streak", `${streak.days} ${streak.days === 1 ? "day" : "days"} in a row`);
-  setText("#days .streak-dates", `${formatDate(streak.start)} to ${formatDate(streak.end)}`);
+  setText("#days .streak", streak.days);
+  setText("#days .streak + .unit", streak.days === 1 ? "day" : "days in a row");
+  setText("#days .streak-dates", streak.days === 1 ? formatDay(streak.start) : `${formatDay(streak.start)} to ${formatDay(streak.end)}`);
 
   fillHours(report.plays_by_hour);
   fillSummary(report);
@@ -130,6 +140,13 @@ function startStory(slides) {
     setText("#position", `${index + 1} of ${slides.length}`);
     find("#back").disabled = index === 0;
     setText("#next", index === slides.length - 1 ? "Rewind" : "Next");
+
+    // The tape winds from the left reel to the right one.
+    const progress = index / (slides.length - 1);
+    const [left, right] = document.querySelectorAll(".reel");
+    left.style.setProperty("--tape-share", 1 - progress);
+    right.style.setProperty("--tape-share", progress);
+    window.scrollTo(0, 0);
   }
 
   find("#back").addEventListener("click", () => show(current - 1));

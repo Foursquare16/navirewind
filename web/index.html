@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:">
   <title>navirewind</title>
+  <meta name="theme-color" content="#d9e5e6">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="story.js"></script>
 </head>
@@ -16,14 +18,20 @@
     </section>
 
     <section id="intro" hidden>
-      <h1><span class="username"></span>’s <span class="year"></span> in music</h1>
+      <h1>
+        <span class="owner fit"></span>
+        <span class="year fit"></span>
+        in music
+      </h1>
+      <div class="stripes"></div>
       <p class="since"></p>
     </section>
 
     <section id="time" hidden>
-      <h2>Time spent listening</h2>
-      <p><strong class="minutes"></strong> estimated minutes</p>
-      <p><strong class="plays"></strong> plays</p>
+      <h2>Your listening time</h2>
+      <p><span class="minutes fit"></span> <span class="unit">estimated minutes</span></p>
+      <div class="stripes"></div>
+      <p class="unit plays"></p>
       <p class="note">Estimated from full track lengths, so skipped endings still count.</p>
     </section>
 
@@ -34,8 +42,9 @@
 
     <section id="artist" hidden>
       <h2>Your top artist</h2>
-      <p class="name" dir="auto"></p>
-      <p class="plays"></p>
+      <p class="name fit" dir="auto"></p>
+      <div class="stripes"></div>
+      <p class="unit plays"></p>
     </section>
 
     <section id="albums" hidden>
@@ -50,10 +59,11 @@
 
     <section id="days" hidden>
       <h2>Your busiest day</h2>
-      <p class="busiest"></p>
-      <p class="busiest-plays"></p>
+      <p class="busiest fit"></p>
+      <p class="unit busiest-plays"></p>
+      <div class="stripes"></div>
       <h2>Your longest streak</h2>
-      <p class="streak"></p>
+      <p><span class="streak fit"></span> <span class="unit"></span></p>
       <p class="streak-dates"></p>
     </section>
 
@@ -61,19 +71,28 @@
       <h2>Your day in music</h2>
       <p class="peak"></p>
       <div class="chart" aria-hidden="true"></div>
+      <div class="hour-labels" aria-hidden="true">
+        <span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span>
+      </div>
     </section>
 
     <section id="summary" hidden>
-      <h2><span class="username"></span>’s <span class="year"></span></h2>
+      <h2><span class="owner"></span> <span class="year"></span> in music</h2>
       <dl></dl>
       <p class="since"></p>
     </section>
   </main>
 
   <nav aria-label="Slides" hidden>
-    <button id="back" type="button">Back</button>
-    <span id="position"></span>
-    <button id="next" type="button">Next</button>
+    <div class="cassette">
+      <span class="reel"></span>
+      <span id="position"></span>
+      <span class="reel"></span>
+    </div>
+    <div class="keys">
+      <button id="back" type="button">Back</button>
+      <button id="next" type="button">Next</button>
+    </div>
   </nav>
 </body>
 </html>

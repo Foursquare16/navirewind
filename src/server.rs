@@ -4,6 +4,7 @@ use std::error::Error;
 use std::net::Ipv4Addr;
 
 use axum::Router;
+use axum::body::Bytes;
 use axum::http::header::CONTENT_TYPE;
 use axum::routing::{MethodRouter, get};
 use tokio::net::TcpListener;
@@ -26,7 +27,7 @@ pub fn serve(report: &Report, port: u16) -> Result<(), Box<dyn Error>> {
     })
 }
 
-/// `include_str!` copies each web file into the program when it is compiled.
+/// `include_str!` and `include_bytes!` copy the web files into the program when it is compiled.
 fn routes(report_json: String) -> Router {
     Router::new()
         .route(
@@ -47,11 +48,18 @@ fn routes(report_json: String) -> Router {
                 include_str!("../web/story.js"),
             ),
         )
+        .route(
+            "/fonts/google-sans-flex.woff2",
+            file(
+                "font/woff2",
+                include_bytes!("../web/fonts/google-sans-flex.woff2").as_slice(),
+            ),
+        )
         .route("/report.json", file("application/json", report_json))
 }
 
 /// Answers GET requests with the same content every time.
-fn file(content_type: &'static str, body: impl Into<String>) -> MethodRouter {
+fn file(content_type: &'static str, body: impl Into<Bytes>) -> MethodRouter {
     get(([(CONTENT_TYPE, content_type)], body.into()))
 }
 
@@ -69,9 +77,10 @@ mod tests {
             "{method} {path} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n"
         )
         .unwrap();
-        let mut response = String::new();
-        stream.read_to_string(&mut response).unwrap();
-        response
+        let mut response = Vec::new();
+        stream.read_to_end(&mut response).unwrap();
+        // The font is not text, so bytes that are not valid UTF-8 are replaced.
+        String::from_utf8_lossy(&response).into_owned()
     }
 
     #[test]
@@ -88,8 +97,9 @@ mod tests {
 
         for (path, content_type, content) in [
             ("/", "text/html", "<!doctype html>"),
-            ("/style.css", "text/css", ""),
+            ("/style.css", "text/css", "@font-face"),
             ("/story.js", "text/javascript", "report.json"),
+            ("/fonts/google-sans-flex.woff2", "font/woff2", "wOF2"),
             ("/report.json", "application/json", report),
         ] {
             let response = send(port, "GET", path);

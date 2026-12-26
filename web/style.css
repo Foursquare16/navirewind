@@ -1,0 +1,333 @@
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("fonts/google-sans-flex.woff2") format("woff2");
+  font-weight: 400 800;
+}
+
+:root {
+  --paper: #d9e5e6;
+  --ink: #2a1a40;
+  --rule: #9aa3b0;
+  --red: #d8401b;
+  --yellow: #f7b500;
+  --blue: #2f9fd0;
+  --tape: #8a4b35;
+  --edge: 1.5rem;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.4 "Google Sans Flex", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Slides */
+
+main {
+  flex: 1;
+  display: flex;
+  padding: max(2rem, env(safe-area-inset-top)) var(--edge) 1.5rem;
+}
+
+section {
+  container-type: inline-size; /* Lets the text below use cqi: 1% of the slide's width. */
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+.name,
+dd {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* Large text shrinks to fit its longest word and its whole length, both set in story.js. */
+.fit {
+  display: block;
+  font-size: clamp(
+    2rem,
+    min(155cqi / var(--longest-word), 140cqi / sqrt(var(--length)), 24vh),
+    12rem
+  );
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+/* Runs past the slide to both edges of the screen. */
+.stripes {
+  flex: none;
+  height: 5.25rem;
+  margin: 1.75rem calc(50% - 50vw);
+  background: linear-gradient(
+    var(--red) 0 33.3%,
+    var(--yellow) 33.3% 66.6%,
+    var(--blue) 66.6%
+  );
+}
+
+#message {
+  justify-content: center;
+  gap: 1rem;
+}
+
+.unit {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.note {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  max-width: 34ch;
+}
+
+#time h2,
+#artist h2 {
+  margin-bottom: 1.5rem;
+}
+
+/* Ruled lists, like the paper insert of a cassette */
+
+ol {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(min-content, 6.5rem);
+  margin-top: 0.75rem;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  column-gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 2px solid var(--rule);
+}
+
+li .name,
+li .by,
+dd {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+li .name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+li .by {
+  grid-column: 1;
+  -webkit-line-clamp: 1;
+  overflow-wrap: anywhere;
+}
+
+li .plays {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  font-weight: 700;
+}
+
+li .bar {
+  grid-column: 1 / -1;
+  width: calc(var(--share) * 100%);
+  height: 0.75rem;
+  margin-top: 0.4rem;
+  background: var(--red);
+}
+
+#genres li {
+  border: 0;
+}
+
+#genres li .plays {
+  grid-area: 1 / 2;
+}
+
+/* Busiest day and streak */
+
+#days .stripes {
+  height: 3rem;
+  margin-block: 1.5rem;
+}
+
+/* Two large lines share this slide, so both are smaller. */
+#days .fit {
+  margin-top: 0.5rem;
+  font-size: clamp(2rem, min(14cqi, 11vh), 6rem);
+}
+
+/* Hours */
+
+#hours .peak {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.chart {
+  flex: 1;
+  min-height: 10rem;
+  max-height: 24rem;
+  margin-top: 2rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.chart span {
+  flex: 1;
+  height: calc(var(--share) * 100%);
+  background: var(--ink);
+}
+
+.chart .peak-bar {
+  background: var(--red);
+}
+
+.hour-labels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-top: 0.4rem;
+}
+
+/* Summary */
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1rem 0;
+}
+
+dl div {
+  grid-column: 1 / -1;
+  padding: 0.6rem 0;
+  border-bottom: 2px solid var(--rule);
+}
+
+dl div:nth-child(-n + 2) {
+  grid-column: auto;
+}
+
+dd {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The cassette shows how far through the slides you are. */
+
+nav {
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem var(--edge) max(1.25rem, env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+
+.cassette,
+.keys {
+  max-width: 42rem;
+  margin: 0 auto;
+  display: flex;
+}
+
+.cassette {
+  height: 6.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  overflow: hidden;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.reel {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0.45rem dashed var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 calc(0.2rem + var(--tape-share) * 1.6rem) var(--tape);
+}
+
+.keys {
+  gap: 2px;
+  margin-top: 2px;
+}
+
+button {
+  flex: 1;
+  min-height: 3.25rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation; /* Stops quick taps from zooming the page. */
+}
+
+button:first-child {
+  border-bottom-left-radius: 0.75rem;
+}
+
+button:last-child {
+  border-bottom-right-radius: 0.75rem;
+}
+
+button:active {
+  background: var(--tape);
+}
+
+button:disabled {
+  background: var(--ink);
+  color: var(--rule);
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: -6px;
+}
+
+/* A phone on its side has no room for the cassette. */
+@media (max-height: 30rem) {
+  .cassette {
+    display: none;
+  }
+}
