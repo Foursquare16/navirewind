@@ -72,6 +72,9 @@ pub struct Streak {
 
 const TOP_COUNT: usize = 5;
 
+/// A generic tag that says nothing about the music, so it is not reported as a genre.
+const CATCH_ALL_GENRE: &str = "Music";
+
 /// Builds the report for one calendar year in `time_zone`.
 /// `plays` is the user's whole history, in any order.
 pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) -> Report {
@@ -117,7 +120,9 @@ pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) ->
             add_play(&mut artists, &artist.id, &artist.name, None);
         }
         for genre in &play.genres {
-            add_play(&mut genres, genre, genre, None);
+            if !genre.eq_ignore_ascii_case(CATCH_ALL_GENRE) {
+                add_play(&mut genres, genre, genre, None);
+            }
         }
     }
 
@@ -283,6 +288,24 @@ mod tests {
             names_and_plays(&report.top_genres),
             [("Pop", 1), ("Rock", 1)]
         );
+    }
+
+    #[test]
+    fn the_catch_all_genre_is_ignored() {
+        let mut mixed = play("2026-05-01T10:00:00Z", "x", "1");
+        mixed.genres = ["Music", "MUSIC", "Dance Music", "Musical"]
+            .map(String::from)
+            .to_vec();
+        let mut only_catch_all = play("2026-05-01T11:00:00Z", "y", "1");
+        only_catch_all.genres = vec!["music".to_string()];
+
+        let report = build_report(&[mixed, only_catch_all], "sam", 2026, Kolkata);
+
+        assert_eq!(
+            names_and_plays(&report.top_genres),
+            [("Dance Music", 1), ("Musical", 1)]
+        );
+        assert_eq!(report.total_plays, 2);
     }
 
     #[test]
