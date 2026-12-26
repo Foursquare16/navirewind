@@ -8,11 +8,12 @@ use axum::http::header::CONTENT_TYPE;
 use axum::routing::get;
 use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
+use tokio::signal::unix::{SignalKind, signal};
 
 use crate::stats::Report;
 use crate::web;
 
-/// Serves the report until the program is stopped.
+/// Serves the report until Ctrl+C or a stop signal.
 pub fn serve(report: &Report, port: u16) -> Result<(), Box<dyn Error>> {
     let app = routes(report)?;
     Runtime::new()?.block_on(async {
@@ -20,6 +21,16 @@ pub fn serve(report: &Report, port: u16) -> Result<(), Box<dyn Error>> {
         let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port))
             .await
             .map_err(|e| format!("cannot listen on port {port}: {e}"))?;
+        // The main process of a container ignores these signals unless it handles them itself,
+        // and Docker would then wait ten seconds before killing it.
+        for kind in [SignalKind::interrupt(), SignalKind::terminate()] {
+            let mut stop = signal(kind)?;
+            tokio::spawn(async move {
+                stop.recv().await;
+                // Nothing is ever written while serving, so there is nothing to finish first.
+                std::process::exit(0);
+            });
+        }
         println!("Open http://localhost:{port}");
         println!("On another device, use this computer's IP address instead of localhost");
         axum::serve(listener, app).await?;
