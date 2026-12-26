@@ -162,7 +162,7 @@ mod tests {
             .execute_batch(&format!(
                 "PRAGMA journal_mode = WAL;
                  {TABLES}
-                 INSERT INTO user VALUES ('u1', 'Sam'), ('u2', 'Alex');
+                 INSERT INTO user VALUES ('u1', 'Sam'), ('u2', 'Alex'), ('u3', 'sam');
                  INSERT INTO media_file VALUES ('t1', 'Song', 'A & B', 'al', 'Album', 'A', 60);
                  INSERT INTO artist VALUES ('a', 'A'), ('b', 'B'), ('c', 'C');
                  INSERT INTO media_file_artists VALUES
@@ -185,6 +185,7 @@ mod tests {
         assert_eq!(plays.len(), 2);
         assert_eq!(plays[0].artists.len(), 2);
         assert_eq!(plays[0].genres, ["Rock"]);
+        assert_eq!(find_user(&db, "sam").unwrap().unwrap().id, "u3");
         assert!(find_user(&db, "nobody").unwrap().is_none());
 
         fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).unwrap();
