@@ -1,0 +1,16 @@
+# Added to compose.yaml by the COMPOSE_FILE line in .env. Shows your own snapshot instead of the demo.
+services:
+  navirewind:
+    command: ["serve", "--year", "${YEAR:?set YEAR in .env}"]
+    user: "${RUN_AS:?set RUN_AS in .env}" # must be able to read the snapshot
+    environment:
+      DB_PATH: /snapshot.db
+      ND_USER: ${ND_USER:?set ND_USER in .env}
+      TZ_NAME: ${TZ_NAME:?set TZ_NAME in .env}
+    volumes:
+      # Only this one file, never the folder of a running Navidrome.
+      - type: bind
+        source: ${SNAPSHOT:?set SNAPSHOT in .env}
+        target: /snapshot.db
+        read_only: true
+        bind: {create_host_path: false} # a wrong path is an error, not a new empty folder
