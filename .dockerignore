@@ -1,0 +1,6 @@
+# Nothing enters the build unless it is listed here, so a database or secret cannot slip in.
+*
+!Cargo.toml
+!Cargo.lock
+!src
+!web
