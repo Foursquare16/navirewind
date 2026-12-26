@@ -87,7 +87,9 @@ fn load_report(year: &str) -> Result<stats::Report, Box<dyn Error>> {
     let user = db::find_user(&db, &username)
         .map_err(|e| format!("cannot read {db_path} as a Navidrome database: {e}"))?
         .ok_or_else(|| format!("no Navidrome user named '{username}'"))?;
-    let plays = db::load_plays(&db, &user.id)?;
+    let plays = db::load_plays(&db, &user.id).map_err(|e| {
+        format!("cannot read plays from {db_path}, which needs Navidrome 0.59.0 or later: {e}")
+    })?;
     Ok(stats::build_report(&plays, &user.name, year, time_zone))
 }
 
