@@ -1,4 +1,5 @@
 mod db;
+mod server;
 mod stats;
 
 use std::env;
@@ -7,12 +8,19 @@ use std::process::ExitCode;
 
 use chrono_tz::Tz;
 
-const USAGE: &str = "usage: navirewind report --year <YEAR>
+const DEFAULT_PORT: u16 = 4600;
+
+const USAGE: &str = "usage: navirewind <COMMAND> --year <YEAR>
+
+Commands:
+  report  print the report as JSON
+  serve   show the report as slides in the browser
 
 Settings come from environment variables:
   DB_PATH  path to a snapshot of navidrome.db
   ND_USER  Navidrome username to report on
-  TZ_NAME  time zone name (default: Asia/Kolkata)";
+  TZ_NAME  time zone name (default: Asia/Kolkata)
+  PORT     port for serve (default: 4600)";
 
 fn main() -> ExitCode {
     match run() {
@@ -29,19 +37,23 @@ fn run() -> Result<(), Box<dyn Error>> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["report", "--year", year] => {
-            let year = year
-                .parse()
-                .map_err(|_| format!("'{year}' is not a valid year"))?;
             let report = load_report(year)?;
             println!("{}", serde_json::to_string_pretty(&report)?);
             Ok(())
+        }
+        ["serve", "--year", year] => {
+            let port = port_setting()?;
+            server::serve(&load_report(year)?, port)
         }
         _ => Err(USAGE.into()),
     }
 }
 
 /// Reads the settings and the snapshot, then builds the report.
-fn load_report(year: i32) -> Result<stats::Report, Box<dyn Error>> {
+fn load_report(year: &str) -> Result<stats::Report, Box<dyn Error>> {
+    let year = year
+        .parse()
+        .map_err(|_| format!("'{year}' is not a valid year"))?;
     let db_path = required_setting("DB_PATH")?;
     let username = required_setting("ND_USER")?;
     let time_zone = match env::var("TZ_NAME") {
@@ -58,6 +70,16 @@ fn load_report(year: i32) -> Result<stats::Report, Box<dyn Error>> {
         .ok_or_else(|| format!("no Navidrome user named '{username}'"))?;
     let plays = db::load_plays(&db, &user.id)?;
     Ok(stats::build_report(&plays, &user.name, year, time_zone))
+}
+
+fn port_setting() -> Result<u16, String> {
+    match env::var("PORT") {
+        Ok(port) => port
+            .parse()
+            .map_err(|_| format!("PORT '{port}' is not a valid port number")),
+        Err(env::VarError::NotPresent) => Ok(DEFAULT_PORT),
+        Err(error) => Err(format!("PORT: {error}")),
+    }
 }
 
 fn required_setting(name: &str) -> Result<String, String> {
