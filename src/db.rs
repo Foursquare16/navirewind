@@ -67,8 +67,10 @@ pub fn load_plays(db: &Connection, user_id: &str) -> rusqlite::Result<Vec<Play>>
     let genres = load_genres(db)?;
 
     let mut query = db.prepare(
-        "SELECT DISTINCT s.submission_time, m.id, m.title, m.artist, m.album_id,
-                iif(m.album = '[Unknown Album]', '', m.album), m.album_artist, m.duration
+        "SELECT DISTINCT s.submission_time, m.id, m.title,
+                iif(m.artist = '[Unknown Artist]', '', m.artist), m.album_id,
+                iif(m.album = '[Unknown Album]', '', m.album),
+                iif(m.album_artist = '[Unknown Artist]', '', m.album_artist), m.duration
          FROM scrobbles s
          JOIN media_file m ON m.id = s.media_file_id
          WHERE s.user_id = ?1",
@@ -135,6 +137,17 @@ mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
 
+    /// The parts of the Navidrome schema that this file reads.
+    const TABLES: &str = "
+        CREATE TABLE user (id, user_name);
+        CREATE TABLE scrobbles (media_file_id, user_id, submission_time);
+        CREATE TABLE media_file
+            (id, title, artist, album_id, album, album_artist, duration REAL);
+        CREATE TABLE artist (id, name);
+        CREATE TABLE media_file_artists (media_file_id, artist_id, role, sub_role);
+        CREATE TABLE tag (id, tag_name, tag_value);
+        CREATE TABLE media_file_tags (media_file_id, tag_id);";
+
     #[test]
     fn reads_a_wal_snapshot_from_a_read_only_folder() {
         let folder = std::env::temp_dir().join(format!("navirewind test {}", std::process::id()));
@@ -144,16 +157,9 @@ mod tests {
         // Dropping this connection at the end of the statement folds the WAL into the file.
         Connection::open(path)
             .unwrap()
-            .execute_batch(
+            .execute_batch(&format!(
                 "PRAGMA journal_mode = WAL;
-                 CREATE TABLE user (id, user_name);
-                 CREATE TABLE scrobbles (media_file_id, user_id, submission_time);
-                 CREATE TABLE media_file
-                     (id, title, artist, album_id, album, album_artist, duration REAL);
-                 CREATE TABLE artist (id, name);
-                 CREATE TABLE media_file_artists (media_file_id, artist_id, role, sub_role);
-                 CREATE TABLE tag (id, tag_name, tag_value);
-                 CREATE TABLE media_file_tags (media_file_id, tag_id);
+                 {TABLES}
                  INSERT INTO user VALUES ('u1', 'Sam'), ('u2', 'Alex');
                  INSERT INTO media_file VALUES ('t1', 'Song', 'A & B', 'al', 'Album', 'A', 60);
                  INSERT INTO artist VALUES ('a', 'A'), ('b', 'B'), ('c', 'C');
@@ -164,7 +170,7 @@ mod tests {
                  INSERT INTO media_file_tags VALUES ('t1', 'g'), ('t1', 'm');
                  INSERT INTO scrobbles VALUES
                      ('t1', 'u1', 100), ('t1', 'u1', 100), ('t1', 'u1', 200), ('t1', 'u2', 300);",
-            )
+            ))
             .unwrap();
         fs::set_permissions(&file, fs::Permissions::from_mode(0o444)).unwrap();
         fs::set_permissions(&folder, fs::Permissions::from_mode(0o555)).unwrap();
@@ -181,5 +187,29 @@ mod tests {
 
         fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).unwrap();
         fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn missing_track_details_are_loaded_as_empty() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(&format!(
+            "{TABLES}
+             INSERT INTO media_file VALUES
+                 ('t1', 'Song', '[Unknown Artist]', 'al', '[Unknown Album]', '[Unknown Artist]', 60);
+             INSERT INTO artist VALUES ('?', '[Unknown Artist]');
+             INSERT INTO media_file_artists VALUES ('t1', '?', 'artist', '');
+             INSERT INTO scrobbles VALUES ('t1', 'u1', 100);"
+        ))
+        .unwrap();
+
+        let plays = load_plays(&db, "u1").unwrap();
+
+        assert_eq!(plays.len(), 1);
+        assert_eq!(plays[0].album, "");
+        assert!(plays[0].artists.is_empty());
+        assert!(plays[0].genres.is_empty());
+        assert_eq!(plays[0].track_artist, "");
+        assert_eq!(plays[0].album_artist, "");
+        assert!(load_plays(&db, "u2").unwrap().is_empty());
     }
 }
