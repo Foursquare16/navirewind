@@ -4,17 +4,17 @@ use std::error::Error;
 use std::net::Ipv4Addr;
 
 use axum::Router;
-use axum::body::Bytes;
 use axum::http::header::CONTENT_TYPE;
-use axum::routing::{MethodRouter, get};
+use axum::routing::get;
 use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
 
 use crate::stats::Report;
+use crate::web;
 
 /// Serves the report until the program is stopped.
 pub fn serve(report: &Report, port: u16) -> Result<(), Box<dyn Error>> {
-    let app = routes(serde_json::to_string(report)?);
+    let app = routes(report)?;
     Runtime::new()?.block_on(async {
         // 0.0.0.0 means every network interface, so phones on the same network can connect.
         let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port))
@@ -27,45 +27,31 @@ pub fn serve(report: &Report, port: u16) -> Result<(), Box<dyn Error>> {
     })
 }
 
-/// `include_str!` and `include_bytes!` copy the web files into the program when it is compiled.
-fn routes(report_json: String) -> Router {
-    Router::new()
-        .route(
-            "/",
-            file(
-                "text/html; charset=utf-8",
-                include_str!("../web/index.html"),
-            ),
-        )
-        .route(
-            "/style.css",
-            file("text/css; charset=utf-8", include_str!("../web/style.css")),
-        )
-        .route(
-            "/story.js",
-            file(
-                "text/javascript; charset=utf-8",
-                include_str!("../web/story.js"),
-            ),
-        )
-        .route(
-            "/fonts/google-sans-flex.woff2",
-            file(
-                "font/woff2",
-                include_bytes!("../web/fonts/google-sans-flex.woff2").as_slice(),
-            ),
-        )
-        .route("/report.json", file("application/json", report_json))
-}
-
-/// Answers GET requests with the same content every time.
-fn file(content_type: &'static str, body: impl Into<Bytes>) -> MethodRouter {
-    get(([(CONTENT_TYPE, content_type)], body.into()))
+fn routes(report: &Report) -> serde_json::Result<Router> {
+    let report_json = serde_json::to_string(report)?;
+    let mut app = Router::new().route(
+        "/report.json",
+        get(([(CONTENT_TYPE, "application/json")], report_json)),
+    );
+    for file in &web::FILES {
+        let url = match file.path {
+            "index.html" => "/".to_string(),
+            path => format!("/{path}"),
+        };
+        app = app.route(
+            &url,
+            get(([(CONTENT_TYPE, file.content_type)], file.content)),
+        );
+    }
+    Ok(app)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::demo;
+    use crate::export::export;
+    use std::fs;
     use std::io::{Read, Write};
     use std::net::TcpStream;
 
@@ -83,24 +69,30 @@ mod tests {
         String::from_utf8_lossy(&response).into_owned()
     }
 
-    #[test]
-    fn only_the_page_and_the_report_are_served() {
-        let report = r#"{"username":"sam","total_plays":3}"#;
+    /// Starts a server on any free port. It stops when the returned runtime is dropped.
+    fn start(report: &Report) -> (Runtime, u16) {
         let runtime = Runtime::new().unwrap();
         // Port 0 asks the system for any free port.
         let listener = runtime
             .block_on(TcpListener::bind((Ipv4Addr::LOCALHOST, 0)))
             .unwrap();
         let port = listener.local_addr().unwrap().port();
-        let app = routes(report.to_string());
+        let app = routes(report).unwrap();
         runtime.spawn(async { axum::serve(listener, app).await });
+        (runtime, port)
+    }
+
+    #[test]
+    fn only_the_page_and_the_report_are_served() {
+        let (_runtime, port) = start(&demo::report());
 
         for (path, content_type, content) in [
             ("/", "text/html", "<!doctype html>"),
             ("/style.css", "text/css", "@font-face"),
             ("/story.js", "text/javascript", "report.json"),
             ("/fonts/google-sans-flex.woff2", "font/woff2", "wOF2"),
-            ("/report.json", "application/json", report),
+            ("/fonts/OFL.txt", "text/plain", "SIL OPEN FONT LICENSE"),
+            ("/report.json", "application/json", "\"total_plays\":"),
         ] {
             let response = send(port, "GET", path);
             assert!(response.starts_with("HTTP/1.1 200"), "{path}: {response}");
@@ -109,5 +101,21 @@ mod tests {
         }
         assert!(send(port, "GET", "/snapshot.db").starts_with("HTTP/1.1 404"));
         assert!(send(port, "POST", "/report.json").starts_with("HTTP/1.1 405"));
+    }
+
+    #[test]
+    fn an_export_has_the_same_report_as_the_demo_server() {
+        let folder = std::env::temp_dir().join(format!("navirewind same {}", std::process::id()));
+        export(&demo::report(), folder.to_str().unwrap()).unwrap();
+        let (_runtime, port) = start(&demo::report());
+
+        let response = send(port, "GET", "/report.json");
+        let (_headers, served) = response.split_once("\r\n\r\n").unwrap();
+
+        assert_eq!(
+            fs::read_to_string(folder.join("report.json")).unwrap(),
+            served
+        );
+        fs::remove_dir_all(&folder).unwrap();
     }
 }

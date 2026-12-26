@@ -1,7 +1,9 @@
 mod db;
 mod demo;
+mod export;
 mod server;
 mod stats;
+mod web;
 
 use std::env;
 use std::error::Error;
@@ -16,7 +18,9 @@ const USAGE: &str = "usage: navirewind <COMMAND>
 Commands:
   report --year <YEAR>              print the report as JSON
   serve --year <YEAR>               show the report as slides in the browser
+  export --year <YEAR> --out <DIR>  write the slides as files for a static web host
   demo                              show slides with made-up data; needs no database
+  demo --out <DIR>                  write the made-up slides as files
 
 Settings come from environment variables:
   DB_PATH  path to a snapshot of navidrome.db
@@ -47,7 +51,19 @@ fn run() -> Result<(), Box<dyn Error>> {
             let port = port_setting()?;
             server::serve(&load_report(year)?, port)
         }
+        ["export", "--year", year, "--out", folder] => {
+            export::export(&load_report(year)?, folder)?;
+            println!("Wrote the slides to {folder}");
+            println!("They show real listening habits, so check them before you publish them");
+            Ok(())
+        }
         ["demo"] => server::serve(&demo::report(), port_setting()?),
+        ["demo", "--out", folder] => {
+            export::export(&demo::report(), folder)?;
+            println!("Wrote the demo slides to {folder}");
+            println!("All the data in them is made up");
+            Ok(())
+        }
         _ => Err(USAGE.into()),
     }
 }
