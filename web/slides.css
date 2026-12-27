@@ -1065,6 +1065,12 @@ dd {
   background: var(--ink);
 }
 
+/* Outside the light button, where yellow is easy to see. */
+#card a:focus-visible,
+#card button:focus-visible {
+  outline-offset: 3px;
+}
+
 /* A click on the picture gives the whole dialog the focus. */
 #card:focus-visible {
   outline: none;
