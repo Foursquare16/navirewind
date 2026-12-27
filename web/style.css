@@ -488,11 +488,11 @@ canvas {
   perspective-origin: 50% 40%;
 }
 
+/* Safari can draw a 3D container's own background and text far behind its children. So these
+   only hold things, and everything that can be seen is flat inside them. */
 .camera,
 .jolt,
-.player,
-.front,
-.slot {
+.player {
   transform-style: preserve-3d;
 }
 
@@ -558,12 +558,14 @@ canvas {
 
 .slot {
   flex: none;
-  display: grid;
-  place-items: center;
   background: var(--body-dark);
 }
 
-.slot .cassette {
+/* In the middle of the slot. */
+.player .cassette {
+  position: absolute;
+  top: calc(26 * var(--u));
+  left: calc(30 * var(--u));
   transform: translateZ(calc(4 * var(--u)));
 }
 

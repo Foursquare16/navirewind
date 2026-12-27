@@ -53,12 +53,13 @@ function fillMinutes({ estimated_minutes: minutes, total_plays: plays }) {
   setText("#minutes .unit", `estimated ${minutes === 1 ? "minute" : "minutes"}`);
   setText("#minutes .plays", playCount(plays));
 
-  // Each wheel is a column of digits that ends on the right one. Those further right turn more.
+  // Each wheel is a column of digits that ends on the right one. Those further right turn more,
+  // up to three times: a very tall column is slow to draw on a phone.
   const digits = String(minutes).padStart(3, "0");
   const wheels = find("#minutes .wheels");
   wheels.style.setProperty("--count", digits.length);
   [...digits].forEach((digit, index) => {
-    const last = (index + 1) * 10 + Number(digit);
+    const last = Math.min(index + 1, 3) * 10 + Number(digit);
     const wheel = document.createElement("span");
     const column = document.createElement("span");
     column.textContent = Array.from({ length: last + 1 }, (_, turn) => turn % 10).join("\n");

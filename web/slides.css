@@ -52,8 +52,7 @@
 .counter {
   flex: none;
   position: relative;
-  padding: calc(16 * var(--u)) 0 calc(34 * var(--u));
-  perspective: calc(800 * var(--u));
+  padding: calc(24 * var(--u)) 0 calc(26 * var(--u));
 }
 
 .block {
@@ -61,33 +60,27 @@
   width: calc(296 * var(--u));
   height: calc(128 * var(--u));
   margin: 0 auto;
+  perspective: calc(800 * var(--u));
+}
+
+/* Two flat plates that move together. The edge of the back one makes the counter look thick. */
+.block-front,
+.block-back {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(4 * var(--u));
+  transform: rotateX(-9deg) rotateY(-11deg);
+}
+
+.block-front {
   display: grid;
   place-items: center;
-  border-radius: calc(4 * var(--u));
   background: linear-gradient(#e6502a, #c33713);
-  transform: rotateX(-9deg) rotateY(-11deg);
-  transform-style: preserve-3d;
 }
 
-.block-top,
-.block-side {
-  position: absolute;
-}
-
-.block-top {
-  inset: auto 0 100%;
-  height: calc(60 * var(--u));
-  background: #f4754f;
-  transform: rotateX(90deg);
-  transform-origin: bottom;
-}
-
-.block-side {
-  inset: 0 auto 0 100%;
-  width: calc(60 * var(--u));
-  background: #8f2a10;
-  transform: rotateY(90deg);
-  transform-origin: left;
+.block-back {
+  background: linear-gradient(#f4754f 12%, #8f2a10 0);
+  transform: rotateX(-9deg) rotateY(-11deg) translateZ(calc(-30 * var(--u)));
 }
 
 .wheels {
@@ -102,6 +95,7 @@
 
 .wheels > span {
   position: relative;
+  isolation: isolate; /* Keeps the moving numbers inside this box in Safari. */
   width: calc(min(66, 260 / var(--count)) * var(--u));
   overflow: hidden;
   background: var(--shell);
@@ -283,16 +277,16 @@
   flex: none;
   height: calc(202 * var(--u));
   margin: 0 calc(14 * var(--u)) calc(1 * var(--u));
-  transform-style: preserve-3d;
 }
 
 .winner .cassette {
   --size: calc(1.097 * var(--u));
   height: 100%;
-  background: linear-gradient(#3f2a5e, #22133a);
-  transform-style: preserve-3d;
+  background: none;
+  perspective: calc(900 * var(--u));
 }
 
+/* The two sides turn together, half a turn apart, and each hides while it is turned away. */
 .winner .face,
 .winner .back {
   position: absolute;
@@ -302,16 +296,16 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Browsers only hide a side that is turned away when it has a 3D transform of its own. */
 .winner .face {
-  transform: translateZ(0.1px);
+  background: linear-gradient(#3f2a5e, #22133a);
+  transform: rotateY(0deg);
 }
 
 .winner .back {
   background:
     linear-gradient(var(--red) 33.3%, var(--yellow) 0 66.6%, var(--blue) 0) center / 78% 46% no-repeat,
     var(--ink);
-  transform: rotateY(180deg) translateZ(0.1px);
+  transform: rotateY(180deg);
 }
 
 /* The tape's 1 stands on the left of the label. */

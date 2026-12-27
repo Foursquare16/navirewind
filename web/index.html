@@ -55,7 +55,7 @@
         <div class="machine">
           <canvas class="tape-back" aria-hidden="true"></canvas>
           <div class="counter" aria-hidden="true">
-            <div class="block"><div class="block-top"></div><div class="block-side"></div><div class="wheels"></div></div>
+            <div class="block"><div class="block-back"></div><div class="block-front"><div class="wheels"></div></div></div>
           </div>
           <p class="total"><span class="screen-reader amount"></span> <span class="unit"></span></p>
           <p class="plays"></p>
@@ -245,8 +245,7 @@
     <div class="player-top"></div>
     <div class="player-side"></div>
     <div class="front">
-      <div class="slot"><div class="cassette" data-copy="cassette"></div></div>
-      <div class="lid"><div class="glare"></div></div>
+      <div class="slot"></div>
       <div class="keys">
         <span class="key"><svg viewBox="0 0 20 20"><path d="M10 4v12L2 10zM18 4v12l-8-6z"/></svg></span>
         <span class="key"><svg viewBox="0 0 20 20"><path d="M5 5h10v10H5z"/></svg></span>
@@ -255,6 +254,8 @@
       </div>
       <div class="grille"></div>
     </div>
+    <div class="cassette" data-copy="cassette"></div>
+    <div class="lid"><div class="glare"></div></div>
   </template>
 
   <template id="first-song">

@@ -38,6 +38,12 @@ function dropIn(play, element, at) {
   ], { at, lasts: 440 });
 }
 
+// Plays `frames` with one more step at the end of every transform. Flat pieces that get the same
+// frames and a different step move like one solid thing.
+function playMoved(play, element, step, frames, options) {
+  play(element, frames.map((frame) => ({ ...frame, transform: `${frame.transform} ${step}` })), options);
+}
+
 // Text that is thrown up from below and settles.
 function throwUp(play, element, at, height = 60) {
   play(element, [
@@ -130,10 +136,14 @@ function playIntro(play, cue, tape) {
 }
 
 function playMinutes(play, cue, tape) {
-  const block = find("#minutes .block");
   const pose = (y, z, tilt, turn) => `${move(0, y, z)} rotateX(${tilt}deg) rotateY(${turn}deg)`;
+  // The front and back plates of the counter move as one.
+  const playBlock = (frames, options) => {
+    playMoved(play, find("#minutes .block-front"), "", frames, options);
+    playMoved(play, find("#minutes .block-back"), `translateZ(${u(-30)})`, frames, options);
+  };
   dropHeading(play, "#minutes");
-  play(block, [
+  playBlock([
     { transform: pose(-460, 200, 70, -60), easing: "cubic-bezier(.45, 0, .8, .6)" },
     { transform: pose(6, 0, -14, -16), offset: 0.6, easing: "ease-out" },
     { transform: pose(-12, 0, -4, -8), offset: 0.8, easing: "ease-in" },
@@ -174,7 +184,7 @@ function playMinutes(play, cue, tape) {
   throwUp(play, find("#minutes .machine > .plays"), end + 260);
   cue.tick(end + 420);
   play(find("#minutes .note"), [{ opacity: 0 }, { opacity: 1 }], { at: end + 700, lasts: 300 });
-  play(block, [{ transform: pose(0, 0, -9, -11) }, { transform: pose(0, 0, -7, 9) }], {
+  playBlock([{ transform: pose(0, 0, -9, -11) }, { transform: pose(0, 0, -7, 9) }], {
     at: end + 500, lasts: 3600, ease: "ease-in-out", loop: "alternate",
   });
 }
@@ -205,13 +215,15 @@ function playSongs(play, cue, tape) {
   // Number 1 hangs in the air, turns to show its face, then slams down.
   const slam = 1530 + cases.length * every;
   cue.whoosh(slam - 1500, 700);
-  play(winner, [
+  const flight = [
     { transform: `${move(0, -520, 120)} rotateY(-200deg) rotateZ(-14deg)`, easing: RISE },
     { transform: `${move(0, -6, 170)} rotateY(-160deg) rotateZ(-9deg)`, offset: 0.27, easing: "cubic-bezier(.45, 0, .3, 1)" },
     { transform: `${move(0, -16, 200)} rotateY(8deg) rotateZ(5deg)`, offset: 0.8, easing: "ease-in-out" },
     { transform: `${move(0, -34, 230)} rotateY(0deg) rotateZ(3deg)`, offset: 0.92, easing: "cubic-bezier(.8, 0, 1, .6)" },
     { transform: `${move(0, 0, 0)} rotateY(0deg) rotateZ(0deg)` },
-  ], { at: slam - 1500, lasts: 1500 });
+  ];
+  playMoved(play, find(".face", winner), "", flight, { at: slam - 1500, lasts: 1500 });
+  playMoved(play, find(".back", winner), "rotateY(180deg)", flight, { at: slam - 1500, lasts: 1500 });
   play(find(".cassette", winner), [
     { transform: "scale(1)" },
     { transform: "scale(1.05, .9)", offset: 0.2 },
