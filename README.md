@@ -6,7 +6,7 @@ navirewind reads a copy of your Navidrome database and shows your year as an ani
 and a lot of loose tape: listening time, top songs, artists, albums and genres, your busiest day, your longest streak
 and the hours you listen. It is one small program with no Navidrome plugin, no account and no outside services.
 
-![Three slides from the demo: the title, the top songs and the summary](docs/slides.png)
+![The demo story: a cassette player shows the listening time, top songs, top albums and the share card](docs/story.gif)
 
 *Made-up data from the built-in demo.*
 
