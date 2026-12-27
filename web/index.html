@@ -177,7 +177,10 @@
           <dl></dl>
           <p class="since"></p>
         </div>
-        <button id="rewind" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12L2 10zM18 4v12l-8-6z"/></svg>Rewind</button>
+        <div class="actions">
+          <button id="rewind" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12L2 10zM18 4v12l-8-6z"/></svg>Rewind</button>
+          <button id="save" type="button">Save as image</button>
+        </div>
       </div>
     </section>
 
@@ -195,6 +198,16 @@
     <button id="pause" type="button">Pause</button>
     <button id="next" type="button">Next</button>
   </nav>
+
+  <!-- Outside main, so that nothing there gets in the way of a long press on the picture. -->
+  <dialog id="card" aria-label="Your share card">
+    <img alt="" width="1080" height="1920">
+    <p>On a phone, hold the picture to save it.</p>
+    <form method="dialog">
+      <a>Download</a>
+      <button autofocus>Close</button>
+    </form>
+  </dialog>
 
   <!-- Drawings that several slides use. -->
   <svg width="0" height="0" aria-hidden="true">

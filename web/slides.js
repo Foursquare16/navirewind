@@ -557,7 +557,7 @@ function playSummary(play, cue, tape) {
     cue.tick(at + 40, 0.8 + index * 0.06);
   });
   const ready = 3600 + 7 * 170;
-  play(find("#rewind"), [{ transform: move(0, 140) }, { transform: move(0, -6), offset: 0.7 }, { transform: move(0, 0) }], { at: ready, lasts: 380, ease: "ease-out" });
+  play(find("#summary .actions"), [{ transform: move(0, 140) }, { transform: move(0, -6), offset: 0.7 }, { transform: move(0, 0) }], { at: ready, lasts: 380, ease: "ease-out" });
   cue.clunk(ready + 260);
 }
 

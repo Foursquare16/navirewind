@@ -11,8 +11,8 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 /// `slides` is a list of { id, seconds, ground, bar, enter(play, cue), leave(play, cue, from, next) }.
 /// `leave` animates the change to the next slide and returns the time in milliseconds when that
-/// slide starts. `goBack` does the same for a step back.
-export function startStory(slides, goBack) {
+/// slide starts. `goBack` does the same for a step back. `showCard` ends when the card is closed.
+export function startStory(slides, goBack, showCard) {
   let current = 0;
   let paused = false;
   let animations = [];
@@ -177,8 +177,17 @@ export function startStory(slides, goBack) {
   next.addEventListener("click", () => (current === last ? rewind() : show(current + 1)));
   pause.addEventListener("click", () => setPaused(!paused));
   find("#rewind").addEventListener("click", rewind);
+  const save = find("#save");
+  save.addEventListener("click", async () => {
+    const wasPaused = paused;
+    setPaused(true);
+    await showCard();
+    setPaused(wasPaused);
+    save.focus({ preventScroll: true }); // Safari does not focus a button that is tapped.
+  });
   document.addEventListener("keydown", (event) => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (find("#card").open) return;
     if (event.key === "ArrowRight") show(current + 1);
     if (event.key === "ArrowLeft") show(current - 1, -1);
     if (event.key === " " && !reducedMotion.matches && !event.target.closest("button")) setPaused(!paused);

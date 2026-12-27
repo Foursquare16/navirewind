@@ -1,5 +1,6 @@
 // Loads the report, asks about sound and starts the story.
 
+import { showCard } from "./card.js";
 import { startStory } from "./controls.js";
 import { fillSlides, formatDate } from "./fill.js";
 import { copyTemplates, find, setText } from "./page.js";
@@ -21,7 +22,7 @@ function showMessage(title, detail) {
 function start(ids, report, muted) {
   startSound(muted);
   find("#start").hidden = true;
-  startStory(makeSlides(ids, makeTapes(ids, report)), goBack);
+  startStory(makeSlides(ids, makeTapes(ids, report)), goBack, () => showCard(report));
 }
 
 copyTemplates();

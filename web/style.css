@@ -300,7 +300,9 @@ main:focus-visible {
 
 /* Keys like those of the player. */
 .choices button,
-#rewind {
+.actions button,
+#card a,
+#card button {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -314,25 +316,29 @@ main:focus-visible {
 }
 
 .choices button svg,
-#rewind svg {
+.actions svg {
   width: calc(26 * var(--u));
   height: calc(26 * var(--u));
 }
 
-#with-sound {
+#with-sound,
+#save,
+#card a {
   background: var(--red);
   box-shadow: 0 calc(6 * var(--u)) 0 #8f2a10;
   color: #fff;
 }
 
 .choices button:active,
-#rewind:active {
+.actions button:active,
+#card a:active,
+#card button:active {
   translate: 0 calc(5 * var(--u));
   box-shadow: none;
 }
 
 .choices button:focus-visible,
-#rewind:focus-visible {
+.actions button:focus-visible {
   outline-color: var(--ink);
   outline-offset: 3px;
 }

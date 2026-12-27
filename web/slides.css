@@ -1025,10 +1025,73 @@ dd {
   font-size: calc(15 * var(--u));
 }
 
-#rewind {
+.actions {
   flex: none;
-  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: calc(12 * var(--u));
+}
+
+.actions button {
   height: calc(54 * var(--u));
+}
+
+/* The finished share card, over everything else */
+
+#card {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: calc(var(--safe-top) + 12 * var(--u)) 16px calc(var(--safe-bottom) + 18 * var(--u));
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#card[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+}
+
+#card::backdrop {
+  background: var(--ink);
+}
+
+/* A click on the picture gives the whole dialog the focus. */
+#card:focus-visible {
+  outline: none;
+}
+
+#card img {
+  flex: none;
+  /* As large as the space above the hint and the buttons allows. */
+  width: min(100%, calc((100dvh - var(--safe-top) - var(--safe-bottom) - 126 * var(--u)) * 9 / 16));
+  height: auto;
+  background: var(--paper);
+}
+
+#card p {
+  flex: none;
+  font-size: calc(16 * var(--u));
+}
+
+#card form {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(12 * var(--u));
+  width: min(100%, calc(326 * var(--u)));
+}
+
+#card a,
+#card button {
+  height: calc(50 * var(--u));
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* On a wide screen the tape would end in the open, so it fades out there. */
