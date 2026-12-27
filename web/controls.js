@@ -31,24 +31,37 @@ export function startStory(slides, goBack) {
 
   // Makes a function that adds animations to the current slide, all starting `offset` ms from now.
   function player(offset) {
-    const seen = new Map();
+    const latest = new Map(); // The last animation of every property, for each element.
     return (element, frames, { at = 0, lasts = 600, ease = "linear", loop = false } = {}) => {
-      // Only the first animation of a property may hold its first frame while it waits.
-      // Otherwise a later one would hide an earlier one.
-      const used = seen.get(element) ?? new Set();
+      const before = latest.get(element) ?? {};
       const properties = Object.keys(frames[0]).filter((name) => name !== "offset" && name !== "easing");
-      const first = !properties.some((name) => used.has(name));
-      seen.set(element, new Set([...used, ...properties]));
+      const previous = properties.map((name) => before[name]).find(Boolean);
 
-      const animation = element.animate(frames, {
+      const effect = new KeyframeEffect(element, frames, {
         delay: offset + at,
         duration: lasts,
         easing: ease,
         iterations: loop ? Infinity : 1,
         direction: loop === "alternate" ? "alternate" : "normal",
-        fill: first ? "both" : "forwards",
+        // Only the first one may hold its first frame while it waits.
+        fill: previous ? "forwards" : "both",
       });
+      const animation = new Animation(effect);
       animations.push(animation);
+      latest.set(element, { ...before, ...Object.fromEntries(properties.map((name) => [name, animation])) });
+
+      // Safari drops a running animation when a later one of the same property is waiting on the
+      // same element. So the later one is only added when the earlier one has finished.
+      if (previous) {
+        previous.addEventListener("finish", () => {
+          if (previous.playState !== "finished") return; // Cancelled in the meantime.
+          animation.play();
+          animation.startTime = previous.startTime; // Keeps them on one clock, whatever was paused.
+          if (paused) animation.pause();
+        });
+      } else {
+        animation.play();
+      }
       return animation;
     };
   }
