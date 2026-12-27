@@ -101,6 +101,8 @@ mod tests {
             ("/", "text/html", "<!doctype html>"),
             ("/style.css", "text/css", "@font-face"),
             ("/story.js", "text/javascript", "report.json"),
+            ("/page.js", "text/javascript", "setText"),
+            ("/tape.js", "text/javascript", "makeTape"),
             ("/fonts/google-sans-flex.woff2", "font/woff2", "wOF2"),
             ("/fonts/OFL.txt", "text/plain", "SIL OPEN FONT LICENSE"),
             ("/report.json", "application/json", "\"total_plays\":"),

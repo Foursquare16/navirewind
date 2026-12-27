@@ -7,7 +7,7 @@ pub struct WebFile {
     pub content: &'static [u8],
 }
 
-pub const FILES: [WebFile; 5] = [
+pub const FILES: [WebFile; 7] = [
     WebFile {
         path: "index.html",
         content_type: "text/html; charset=utf-8",
@@ -24,6 +24,16 @@ pub const FILES: [WebFile; 5] = [
         content: include_bytes!("../web/story.js"),
     },
     WebFile {
+        path: "page.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/page.js"),
+    },
+    WebFile {
+        path: "tape.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/tape.js"),
+    },
+    WebFile {
         path: "fonts/google-sans-flex.woff2",
         content_type: "font/woff2",
         content: include_bytes!("../web/fonts/google-sans-flex.woff2"),
@@ -34,3 +44,27 @@ pub const FILES: [WebFile; 5] = [
         content: include_bytes!("../web/fonts/OFL.txt"),
     },
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+    use std::fs;
+
+    #[test]
+    fn every_file_in_the_web_folder_is_included() {
+        let mut found = BTreeSet::new();
+        for folder in ["", "fonts/"] {
+            for entry in fs::read_dir(format!("web/{folder}")).unwrap() {
+                let entry = entry.unwrap();
+                if entry.file_type().unwrap().is_file() {
+                    found.insert(format!("{folder}{}", entry.file_name().display()));
+                }
+            }
+        }
+
+        let included = FILES.iter().map(|file| file.path.to_string()).collect();
+
+        assert_eq!(found, included);
+    }
+}

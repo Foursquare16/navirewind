@@ -62,9 +62,11 @@ mod tests {
                 "google-sans-flex.woff2",
                 "index.html",
                 "notes.txt",
+                "page.js",
                 "report.json",
                 "story.js",
                 "style.css",
+                "tape.js",
             ]
         );
         for file in &web::FILES {
