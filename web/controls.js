@@ -3,7 +3,7 @@
 // Every slide's CSS is its finished picture. An animation only describes how to get there, so
 // reduced motion, a skipped slide and a replay all end in the same place.
 
-import { find, findAll } from "./page.js";
+import { find } from "./page.js";
 import * as sound from "./sound.js";
 
 const TAP_MS = 250; // A touch longer than this is a hold, not a tap.

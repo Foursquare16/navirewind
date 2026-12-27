@@ -1,6 +1,6 @@
 // Puts the report into the page. One small function per slide.
 
-import { addCopy, find, findAll, setText } from "./page.js";
+import { addCopy, find, setText } from "./page.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BLOCKS = 8; // Day blocks for the streak. The last is cut off by the edge of the screen.
