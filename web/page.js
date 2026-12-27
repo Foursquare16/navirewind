@@ -3,11 +3,14 @@
 export const find = (selector, parent = document) => parent.querySelector(selector);
 export const findAll = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
+/// Chinese and Japanese are written without spaces, so a line can end after any letter.
+export const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
 // Capitals and Arabic letters differ in width, so words are measured instead of counted.
 const ruler = document.createElement("canvas").getContext("2d");
 
 /// The width of a word in average letters of the bold font.
-function letters(word) {
+export function letters(word) {
   ruler.font = "800 100px 'Google Sans Flex', sans-serif";
   return ruler.measureText(word).width / 58;
 }

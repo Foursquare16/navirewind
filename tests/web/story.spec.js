@@ -121,3 +121,21 @@ test("tells a screen reader about the slides you move to, not about those from t
   await expectSlide(page, "artist");
   await expect(main).toHaveAttribute("aria-live", "polite");
 });
+
+for (const name of [
+  "The Three Word Trio",
+  "The Honourable Society of Midnight Gardeners & Friends Orchestra",
+  "夜明けの喫茶店で君を待つ星屑郵便局と青い自転車の楽団",
+]) {
+  test(`shows the whole name of ${name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const { top_artists: others } = await (await page.request.get("/report.json")).json();
+    await start(page, { changes: { top_artists: [{ name, plays: 1234 }, ...others.slice(1)] } });
+    await goTo(page, "artist");
+    const label = page.locator("#artist .sticker .name");
+    // In parts of a letter. Tall letters may reach a little out of the box.
+    const cut = (element) => (element.scrollHeight - element.clientHeight) / parseFloat(getComputedStyle(element).fontSize);
+    await expect.poll(() => label.evaluate(cut)).toBeLessThan(0.1);
+    expect(await label.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThan(24);
+  });
+}

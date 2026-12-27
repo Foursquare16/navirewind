@@ -122,10 +122,20 @@ function laySongs(place) {
   return { pieces, shadow: [36, top, 318, 2000] };
 }
 
+// Makes a long name smaller until the label shows all of it. The room depends on the screen.
+function fitArtist(name) {
+  for (let size = 1; size > 0.2; size -= 0.04) {
+    name.style.setProperty("--fit", size);
+    // Some letters are a little taller than their line, which does not count.
+    if (name.scrollHeight - name.clientHeight < 0.1 * parseFloat(getComputedStyle(name).fontSize)) return;
+  }
+}
+
 // Up from the reel, along the edge of the label, under the name and round the number of plays.
 function layArtist(place) {
+  fitArtist(find("#artist .sticker .name"));
   const reel = place(find("#artist .big-window"));
-  const name = place(find("#artist .name"));
+  const name = place(find("#artist .sticker .name"));
   const plays = place(find("#artist .plays"));
   const under = name.y + name.height + 12;
   const [x, y] = [plays.x + plays.width / 2 - 4, plays.y + plays.height / 2 - 5];

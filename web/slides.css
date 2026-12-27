@@ -417,10 +417,13 @@
   background: linear-gradient(to top, var(--blue) calc(14 * var(--u)), var(--yellow) 0 calc(28 * var(--u)), var(--ink) 0 calc(42 * var(--u)), #fff 0);
 }
 
+/* --fit is less than 1 when the name needs smaller letters to fit. See paths.js. */
 .sticker .name {
-  -webkit-line-clamp: 3;
+  max-height: calc(229 * var(--u));
   padding-bottom: 0.08em;
-  font-size: calc(min(76, 540 / var(--longest-word), 560 / sqrt(var(--length)) * 0.7) * var(--u));
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: calc(min(76, 540 / var(--longest-word), 560 / sqrt(var(--length)) * 0.7) * var(--fit, 1) * var(--u));
   font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.035em;

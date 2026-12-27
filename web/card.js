@@ -1,7 +1,7 @@
 // The share card: one picture of the whole year, drawn on a canvas.
 
 import { minutesUnit, number, playCount, sinceText } from "./fill.js";
-import { find } from "./page.js";
+import { find, NO_SPACES } from "./page.js";
 import { drawTape, points } from "./tape.js";
 
 const WIDTH = 1080;
@@ -149,8 +149,6 @@ const setFont = (context, size, weight) =>
 
 // Whole letters: an emoji or a Korean syllable can be several characters.
 const letters = (text) => [...new Intl.Segmenter().segment(text)].map(({ segment }) => segment);
-
-const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 /// Breaks at spaces. A word wider than a line breaks anywhere. In Chinese and Japanese that is
 /// normal, but in other languages it counts as broken.

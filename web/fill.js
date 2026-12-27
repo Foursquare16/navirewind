@@ -1,6 +1,6 @@
 // Puts the report into the page. One small function per slide.
 
-import { addCopy, find, setText } from "./page.js";
+import { addCopy, find, letters, NO_SPACES, setText } from "./page.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BLOCKS = 8; // Day blocks for the streak. The last is cut off by the edge of the screen.
@@ -86,6 +86,11 @@ function fillSongs(songs) {
 function fillArtists([first, ...others]) {
   if (others.length > 0) setText("#artist h2", "Your top artists");
   setText("#artist .sticker .name", first.name);
+  if (NO_SPACES.test(first.name)) {
+    // On one line, more than 12 letters would be small. This lets the name break into several.
+    const widths = first.name.split(/\s+/).map((word) => Math.min(letters(word), NO_SPACES.test(word) ? 12 : Infinity));
+    find("#artist .sticker .name").style.setProperty("--longest-word", Math.max(...widths, 1));
+  }
   setPlays(find("#artist .sticker"), first.plays);
   others.forEach((artist, index) => {
     const strip = addCopy("artist-strip", find("#artist ol"));
