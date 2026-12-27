@@ -293,6 +293,19 @@ function playArtist(play, cue, tape) {
     { transform: "scale(1)" },
   ], { at: 3400, lasts: 420 });
   cue.clunk(3450);
+
+  // Then the other artists come out of the label maker, one long slide each.
+  findAll("#artist .strip").forEach((strip, index) => {
+    const at = 4500 + index * 560;
+    const tilt = "rotate(var(--tilt))";
+    play(strip, [
+      { transform: `${move(430, -30, 90)} rotate(11deg)`, easing: "cubic-bezier(.25, .5, .4, 1)" },
+      { transform: `${move(-7, 0, 40)} ${tilt}`, offset: 0.72, easing: "ease-in" },
+      { transform: `${move(0, 0, 0)} ${tilt}` },
+    ], { at, lasts: 640 });
+    cue.pull(at, 420);
+    cue.click(at + 590);
+  });
 }
 
 function playAlbums(play, cue, tape) {
@@ -616,11 +629,12 @@ export function goBack(play, cue, from) {
 /// `bar` is the colour of the progress bars and the mute button on that `ground`.
 export function makeSlides(ids, tapes) {
   const [ink, paper] = ["#2a1a40", "#d9e5e6"];
+  const others = findAll("#artist .strip").length; // Each one needs time to arrive and be read.
   const all = {
     intro: { seconds: 6.5, ground: "#2f9fd0", bar: ink, enter: playIntro, leave: dive(tapes.intro) },
     minutes: { seconds: 8, ground: ink, bar: paper, enter: playMinutes, leave: sweep(-12) },
     songs: { seconds: 11, ground: "#f7b500", bar: ink, enter: playSongs, leave: sweep(8) },
-    artist: { seconds: 7.5, ground: "#d8401b", bar: "#ffffff", enter: playArtist, leave: sweep(90) },
+    artist: { seconds: others ? 8.5 + others * 0.8 : 7.5, ground: "#d8401b", bar: "#ffffff", enter: playArtist, leave: sweep(90) },
     albums: { seconds: 8.5, ground: "#2f9fd0", bar: ink, enter: playAlbums, leave: sweep(-12) },
     genres: { seconds: 8, ground: paper, bar: ink, enter: playGenres, leave: sweep(172) },
     days: { seconds: 9, ground: "#f7b500", bar: ink, enter: playDays, leave: sweep(-90) },

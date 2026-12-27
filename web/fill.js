@@ -25,7 +25,7 @@ export function fillSlides(report) {
 
   fillMinutes(report);
   fillSongs(report.top_songs);
-  if (report.top_artists.length > 0) fillArtist(report.top_artists[0]);
+  if (report.top_artists.length > 0) fillArtists(report.top_artists);
   fillAlbums(report.top_albums);
   fillGenres(report.top_genres);
   fillDays(report.busiest_day, report.longest_streak);
@@ -78,9 +78,16 @@ function fillSongs(songs) {
   });
 }
 
-function fillArtist(artist) {
-  setText("#artist .name", artist.name);
-  setPlays(find("#artist"), artist.plays);
+function fillArtists([first, ...others]) {
+  if (others.length > 0) setText("#artist h2", "Your top artists");
+  setText("#artist .sticker .name", first.name);
+  setPlays(find("#artist .sticker"), first.plays);
+  others.forEach((artist, index) => {
+    const strip = addCopy("artist-strip", find("#artist ol"));
+    setText(".rank", String(index + 2), strip);
+    setText(".name", artist.name, strip);
+    setPlays(strip, artist.plays);
+  });
 }
 
 function fillAlbums(albums) {

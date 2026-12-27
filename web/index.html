@@ -93,10 +93,13 @@
             <p class="name clamp"></p>
             <p class="plays"><b></b> <span></span></p>
           </div>
-          <div class="big-window" aria-hidden="true">
-            <span class="pack left"></span><span class="pack right"></span>
-            <svg class="reel left"><use href="#reel"/></svg>
-            <svg class="reel right"><use href="#reel"/></svg>
+          <div class="lower">
+            <div class="big-window" aria-hidden="true">
+              <span class="pack left"></span><span class="pack right"></span>
+              <svg class="reel left"><use href="#reel"/></svg>
+              <svg class="reel right"><use href="#reel"/></svg>
+            </div>
+            <ol role="list"></ol>
           </div>
           <canvas aria-hidden="true"></canvas>
         </div>
@@ -277,6 +280,10 @@
 
   <template id="song">
     <li class="case"><span class="rank"></span><span class="name one-line"></span><span class="by one-line"></span><span class="plays"><b></b> <span></span></span></li>
+  </template>
+
+  <template id="artist-strip">
+    <li class="strip"><span class="rank"></span><span class="name one-line"></span><span class="plays"><b></b> <span></span></span></li>
   </template>
 
   <template id="album">

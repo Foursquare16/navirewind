@@ -380,7 +380,7 @@
   font-weight: 800;
 }
 
-/* Top artist: so close to a cassette that it fills the screen */
+/* Top artists: so close to a cassette that it fills the screen */
 
 #artist {
   background: linear-gradient(var(--red) 25%, #c23410);
@@ -455,6 +455,85 @@
 
 .big-window .right {
   left: 76%;
+}
+
+/* The window and the strips share one place, so the reels turn behind the strips. */
+.lower {
+  flex: none;
+  display: grid;
+  grid-template-columns: 100%;
+  align-items: center;
+}
+
+.lower > * {
+  grid-area: 1 / 1;
+}
+
+/* Artists 2 to 5 are strips from a label maker, stuck across the window. */
+#artist ol {
+  z-index: 1; /* In front of the tape. */
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: start;
+  gap: calc(7 * var(--u));
+  perspective: calc(900 * var(--u));
+}
+
+/* The label is shorter above the strips. This keeps room for the loop of tape. */
+.close-up:has(.strip) .sticker .plays {
+  margin-top: min(52 * var(--u), (100dvh - var(--bars) - var(--safe-bottom)) * 0.154 - 43.5 * var(--u));
+}
+
+.strip {
+  max-width: 100%;
+  height: clamp(36 * var(--u), (100dvh - var(--bars) - var(--safe-bottom)) * 0.115 - 29 * var(--u), 54 * var(--u));
+  padding: 0 calc(14 * var(--u)) 0 calc(12 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  border-radius: calc(3 * var(--u));
+  background: linear-gradient(#ffd95e calc(3 * var(--u)), var(--yellow) 0 calc(100% - 4 * var(--u)), #c98f00 0);
+  box-shadow: calc(4 * var(--u)) calc(5 * var(--u)) 0 rgb(20 8 32 / 0.35);
+  transform: rotate(var(--tilt));
+}
+
+/* Stuck on by hand. */
+.strip:nth-child(1) {
+  --tilt: -1.2deg;
+}
+
+.strip:nth-child(2) {
+  --tilt: 0.8deg;
+}
+
+.strip:nth-child(3) {
+  --tilt: -0.6deg;
+}
+
+.strip:nth-child(4) {
+  --tilt: 1deg;
+}
+
+.strip .rank {
+  font-size: calc(26 * var(--u));
+  font-weight: 800;
+}
+
+.strip .name {
+  min-width: 0;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.strip .plays {
+  flex: none;
+  font-size: calc(14.5 * var(--u));
+}
+
+.strip .plays b {
+  font-size: calc(19 * var(--u));
+  font-weight: 800;
 }
 
 /* Top albums: a rope ladder made of tape */
