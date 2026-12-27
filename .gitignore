@@ -7,3 +7,7 @@ export/
 
 # Build output
 target/
+
+# Browser tests
+node_modules/
+test-results/
