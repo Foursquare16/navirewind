@@ -932,7 +932,8 @@
 
 .rider span {
   position: absolute;
-  left: 50%;
+  /* Above the first and the last hour it moves inwards, or the edge of the screen would cut it off. */
+  left: calc(50% + (max(1 - var(--hour), 0) - max(var(--hour) - 22, 0)) * 11 * var(--u));
   bottom: calc(100% + 5 * var(--u));
   padding: calc(3 * var(--u)) calc(9 * var(--u));
   border-radius: calc(4 * var(--u));

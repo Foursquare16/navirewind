@@ -139,3 +139,14 @@ for (const name of [
     expect(await label.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThan(24);
   });
 }
+
+for (const hour of [0, 23]) {
+  test(`keeps the label of hour ${hour} on the screen`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await start(page, { changes: { plays_by_hour: Array.from({ length: 24 }, (_, index) => (index === hour ? 9 : 1)) } });
+    await goTo(page, "hours");
+    const { x, width } = await page.locator("#hours .rider span").boundingBox();
+    expect(x).toBeGreaterThan(0);
+    expect(x + width).toBeLessThan(390);
+  });
+}
