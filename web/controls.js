@@ -135,7 +135,11 @@ export function startStory(slides, goBack, showCard) {
     for (const animation of animations) {
       if (paused && animation.playState === "running") animation.pause();
       // A finished animation would start again, so only paused ones may play.
-      if (!paused && animation.playState === "paused") animation.play();
+      if (!paused && animation.playState === "paused") {
+        // Pausing takes a moment, and an animation can reach its end within it.
+        if (animation.currentTime < animation.effect.getComputedTiming().endTime) animation.play();
+        else animation.finish();
+      }
     }
   }
 
