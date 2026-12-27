@@ -2,11 +2,11 @@
 
 A year in review for your own [Navidrome](https://www.navidrome.org) music server.
 
-navirewind reads a copy of your Navidrome database and shows your year as slides: listening time, top songs, artist,
-albums and genres, your busiest day, your longest streak and the hours you listen. It is one small program with no
-Navidrome plugin, no account and no outside services.
+navirewind reads a copy of your Navidrome database and shows your year as an animated story, told by a cassette player
+and a lot of loose tape: listening time, top songs, artist, albums and genres, your busiest day, your longest streak
+and the hours you listen. It is one small program with no Navidrome plugin, no account and no outside services.
 
-![Three slides from the demo: the title, the top songs and plays by hour](docs/slides.png)
+![Three slides from the demo: the title, the top songs and the summary](docs/slides.png)
 
 *Made-up data from the built-in demo.*
 
@@ -31,6 +31,22 @@ Open <http://localhost:4600>. Press Ctrl+C to stop.
 
 Only this computer can open it. To see the demo on your phone, start it with
 `LISTEN=0.0.0.0:4600 docker compose up` and open `http://<the computer's IP address>:4600`.
+
+## Watch the story
+
+The story starts with a choice: with or without sound. The slides then move on by themselves.
+
+| To | Phone or mouse | Keyboard |
+|---|---|---|
+| Go to the next slide | Tap the right side | Right arrow |
+| Go back, or replay the first slide | Tap the left side | Left arrow |
+| Pause | Hold | Space |
+| Mute | Tap the speaker | Tab to the speaker, then Enter |
+
+All sounds are made in the browser, so there are no audio files and none of your music is played. An iPhone in silent
+mode mutes them too.
+
+If your device is set to reduce motion, the slides stand still and wait for you.
 
 ## Use your own data
 
@@ -119,7 +135,7 @@ docker compose up -d --force-recreate
 
 ## Static export
 
-An export is your year as six plain files. You can put them on any static web host, and visitors never touch your
+An export is your year as 14 plain files. You can put them on any static web host, and visitors never touch your
 server or database.
 
 With Docker, after the setup above:
@@ -174,6 +190,8 @@ From version 1.0.0, each release is also published as an image for 64-bit Intel 
 of building, replace `build: .` in `compose.yaml` with `image: ghcr.io/foursquare16/navirewind:1.0.0`. For other
 computers, such as a Raspberry Pi, keep `build: .`.
 
+Release 1.0.0 shows simple slides. The animated story and the sounds came after it, so build from source to see them.
+
 ## How it works
 
 ```
@@ -186,7 +204,9 @@ navidrome.db --backup--> snapshot.db --SQL--> plays --> report (JSON) --+--> web
 2. It turns them into a small report with only the numbers and names on the slides.
 3. `serve` keeps that report in memory and closes the database. `export` writes it to a file.
 
-It is written in Rust. The web page is plain HTML, CSS and JavaScript and is stored inside the program.
+It is written in Rust. The web page is plain HTML, CSS and JavaScript, without libraries, and is stored inside the
+program. The motion uses the browser's Web Animations API, the tape is drawn on canvases and the sounds come from the
+Web Audio API.
 [docs/schema.md](docs/schema.md) describes the Navidrome tables it reads.
 
 ## How your stats are counted
@@ -207,6 +227,7 @@ It is written in Rust. The web page is plain HTML, CSS and JavaScript and is sto
 - Deleting a song from Navidrome also deletes its plays, so they disappear from later snapshots.
 - Each report covers one user and one year.
 - The data is as old as the snapshot. Nothing updates live.
+- The page needs an up-to-date browser. On an iPhone that means iOS 16 or later.
 - The published image is for 64-bit Intel and AMD only. Building on other computers should work but is not tested.
 
 If you want a full dashboard with live statistics, look at [Spindle](https://github.com/xmorose/spindle).
