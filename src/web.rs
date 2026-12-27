@@ -102,4 +102,16 @@ mod tests {
 
         assert_eq!(found, included);
     }
+
+    /// Safari before 16.4 rejects a whole script that has a lookbehind in a regular expression.
+    /// The page would then never get past "Loading", and the README promises iOS 16.
+    #[test]
+    fn no_script_uses_a_lookbehind() {
+        for file in FILES.iter().filter(|file| file.path.ends_with(".js")) {
+            let script = std::str::from_utf8(file.content).unwrap();
+            for lookbehind in ["(?<=", "(?<!"] {
+                assert!(!script.contains(lookbehind), "{}", file.path);
+            }
+        }
+    }
 }

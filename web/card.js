@@ -158,7 +158,7 @@ function wrap(context, text, width) {
   const fits = (line) => context.measureText(line.trimEnd()).width <= width;
   const lines = [""];
   let broken = false;
-  for (const word of text.split(/(?<=\s)/)) {
+  for (const word of text.match(/\S*\s|\S+$/g) ?? []) {
     if (fits(lines.at(-1) + word)) {
       lines[lines.length - 1] += word;
       continue;
