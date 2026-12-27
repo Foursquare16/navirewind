@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::fs;
 
-use chrono::DateTime;
+use jiff::Timestamp;
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 
 use crate::stats::{Artist, Play};
@@ -81,8 +81,8 @@ pub fn load_plays(db: &Connection, user_id: &str) -> rusqlite::Result<Vec<Play>>
         let seconds: i64 = row.get(0)?;
         let track_id: String = row.get(1)?;
         Ok(Play {
-            played_at: DateTime::from_timestamp(seconds, 0)
-                .ok_or(rusqlite::Error::IntegralValueOutOfRange(0, seconds))?,
+            played_at: Timestamp::from_second(seconds)
+                .map_err(|_| rusqlite::Error::IntegralValueOutOfRange(0, seconds))?,
             title: row.get(2)?,
             track_artist: row.get(3)?,
             album_id: row.get(4)?,

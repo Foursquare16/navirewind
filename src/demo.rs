@@ -1,11 +1,12 @@
 //! A year of made-up plays, so the slides can be shown without a database.
 
-use chrono::NaiveDate;
-use chrono_tz::Tz;
+use jiff::ToSpan;
+use jiff::civil::date;
+use jiff::tz::TimeZone;
 
 use crate::stats::{Artist, Play, Report, build_report};
 
-const YEAR: i32 = 2026;
+const YEAR: i16 = 2026;
 
 /// Title, artists, album, genre and length in seconds. Every name is invented.
 /// Tracks nearer the top are played more often.
@@ -46,21 +47,20 @@ const TRACKS: [Track; 24] = [
 ];
 
 /// An hour listed more often gets more plays.
-const HOURS: [u32; 30] = [
+const HOURS: [i8; 30] = [
     0, 1, 6, 7, 7, 8, 8, 8, 9, 10, 11, 12, 13, 13, 14, 15, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21,
     21, 21, 22, 23,
 ];
 
 /// The demo needs no settings, so its time zone is always UTC.
 pub fn report() -> Report {
-    build_report(&plays(), "demo-user", YEAR, Tz::UTC)
+    build_report(&plays(), "demo-user", YEAR, &TimeZone::UTC)
 }
 
 fn plays() -> Vec<Play> {
     let mut dice = Dice(YEAR as u32);
     let mut plays = Vec::new();
-    let new_year = NaiveDate::from_ymd_opt(YEAR, 1, 1).expect("1 January is a real date");
-    for date in new_year.iter_days().take(365) {
+    for day in date(YEAR, 1, 1).series(1.day()).take(365) {
         // About one quiet day in twenty keeps the longest streak believable.
         let plays_today = if dice.roll(20) == 0 {
             0
@@ -71,13 +71,13 @@ fn plays() -> Vec<Play> {
             // The lower of two rolls makes the first tracks the favourites.
             let track = dice.roll(TRACKS.len()).min(dice.roll(TRACKS.len()));
             let hour = HOURS[dice.roll(HOURS.len())];
-            let time = date
-                .and_hms_opt(hour, dice.roll(60) as u32, dice.roll(60) as u32)
-                .expect("the hour, minute and second are in range");
+            let time = day.at(hour, dice.roll(60) as i8, dice.roll(60) as i8, 0);
             let (title, artists, album, genre, seconds) = TRACKS[track];
             // Every name is used once, so names also work as IDs.
             plays.push(Play {
-                played_at: time.and_utc(),
+                played_at: TimeZone::UTC
+                    .to_timestamp(time)
+                    .expect("every day of the year is in range"),
                 track_id: title.to_string(),
                 title: title.to_string(),
                 track_artist: artists.join(" & "),

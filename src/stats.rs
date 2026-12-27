@@ -2,13 +2,14 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use chrono::{DateTime, Datelike, NaiveDate, Timelike, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use serde::Serialize;
 
 /// One recorded play of one track.
 pub struct Play {
-    pub played_at: DateTime<Utc>,
+    pub played_at: Timestamp,
     pub track_id: String,
     pub title: String,
     pub track_artist: String,
@@ -28,10 +29,10 @@ pub struct Artist {
 
 #[derive(Serialize)]
 pub struct Report {
-    pub year: i32,
+    pub year: i16,
     pub username: String,
     /// Date of the user's first recorded play in any year.
-    pub recording_started: Option<NaiveDate>,
+    pub recording_started: Option<Date>,
     /// True when the recorded history does not reach both ends of the year.
     pub partial_year: bool,
     pub total_plays: u32,
@@ -59,15 +60,15 @@ pub struct Ranked {
 
 #[derive(Clone, Copy, Serialize)]
 pub struct BusiestDay {
-    pub date: NaiveDate,
+    pub date: Date,
     pub plays: u32,
 }
 
 #[derive(Clone, Copy, Serialize)]
 pub struct Streak {
     pub days: u32,
-    pub start: NaiveDate,
-    pub end: NaiveDate,
+    pub start: Date,
+    pub end: Date,
 }
 
 const TOP_COUNT: usize = 5;
@@ -77,8 +78,8 @@ const CATCH_ALL_GENRE: &str = "Music";
 
 /// Builds the report for one calendar year in `time_zone`.
 /// `plays` is the user's whole history, in any order.
-pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) -> Report {
-    let local_date = |play: &Play| play.played_at.with_timezone(&time_zone).date_naive();
+pub fn build_report(plays: &[Play], username: &str, year: i16, time_zone: &TimeZone) -> Report {
+    let local_date = |play: &Play| time_zone.to_datetime(play.played_at).date();
     let first_date = plays.iter().map(local_date).min();
     let last_date = plays.iter().map(local_date).max();
 
@@ -94,7 +95,7 @@ pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) ->
     let mut genres = HashMap::new();
 
     for play in plays {
-        let local_time = play.played_at.with_timezone(&time_zone);
+        let local_time = time_zone.to_datetime(play.played_at);
         if local_time.year() != year {
             continue;
         }
@@ -102,7 +103,7 @@ pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) ->
         total_plays += 1;
         seconds += play.duration_seconds;
         plays_by_hour[local_time.hour() as usize] += 1;
-        *plays_by_day.entry(local_time.date_naive()).or_insert(0) += 1;
+        *plays_by_day.entry(local_time.date()).or_insert(0) += 1;
 
         add_play(
             &mut songs,
@@ -144,11 +145,11 @@ pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) ->
 }
 
 /// The last play stands in for the snapshot date, which the database does not record.
-fn covers_year(first: Option<NaiveDate>, last: Option<NaiveDate>, year: i32) -> bool {
+fn covers_year(first: Option<Date>, last: Option<Date>, year: i16) -> bool {
     let (Some(first), Some(last)) = (first, last) else {
         return false;
     };
-    (first.year(), first.ordinal()) <= (year, 1)
+    (first.year(), first.day_of_year()) <= (year, 1)
         && (last.year(), last.month(), last.day()) >= (year, 12, 31)
 }
 
@@ -179,7 +180,7 @@ fn top(counts: HashMap<String, Ranked>) -> Vec<Ranked> {
 }
 
 /// The day with the most plays, or the earliest one if several tie.
-fn busiest_day(plays_by_day: &BTreeMap<NaiveDate, u32>) -> Option<BusiestDay> {
+fn busiest_day(plays_by_day: &BTreeMap<Date, u32>) -> Option<BusiestDay> {
     let mut busiest: Option<BusiestDay> = None;
     for (&date, &plays) in plays_by_day {
         if busiest.is_none_or(|best| plays > best.plays) {
@@ -190,12 +191,12 @@ fn busiest_day(plays_by_day: &BTreeMap<NaiveDate, u32>) -> Option<BusiestDay> {
 }
 
 /// The longest run of days in a row with a play, or the earliest one if several tie.
-fn longest_streak(plays_by_day: &BTreeMap<NaiveDate, u32>) -> Option<Streak> {
+fn longest_streak(plays_by_day: &BTreeMap<Date, u32>) -> Option<Streak> {
     let mut longest: Option<Streak> = None;
     let mut current: Option<Streak> = None;
     for &date in plays_by_day.keys() {
         let streak = match current {
-            Some(run) if run.end.succ_opt() == Some(date) => Streak {
+            Some(run) if run.end.tomorrow().ok() == Some(date) => Streak {
                 days: run.days + 1,
                 start: run.start,
                 end: date,
@@ -217,9 +218,15 @@ fn longest_streak(plays_by_day: &BTreeMap<NaiveDate, u32>) -> Option<Streak> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeDelta;
-    use chrono_tz::America::New_York;
-    use chrono_tz::Asia::Kolkata;
+    use jiff::SignedDuration;
+
+    const KOLKATA: &str = "Asia/Kolkata";
+    const NEW_YORK: &str = "America/New_York";
+
+    /// The real function, but with the time zone given by its name.
+    fn build_report(plays: &[Play], username: &str, year: i16, zone: &str) -> Report {
+        super::build_report(plays, username, year, &TimeZone::get(zone).unwrap())
+    }
 
     /// A three-minute play of a made-up track. `time` is in UTC.
     fn play(time: &str, track: &str, album_id: &str) -> Play {
@@ -253,12 +260,12 @@ mod tests {
         // 19:00 UTC on 31 December is 00:30 on 1 January in Kolkata.
         let plays = [play("2025-12-31T19:00:00Z", "x", "1")];
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_eq!(report.total_plays, 1);
         assert_eq!(report.plays_by_hour[0], 1);
         assert_eq!(report.busiest_day.unwrap().date.to_string(), "2026-01-01");
-        assert_eq!(build_report(&plays, "sam", 2025, Kolkata).total_plays, 0);
+        assert_eq!(build_report(&plays, "sam", 2025, KOLKATA).total_plays, 0);
     }
 
     #[test]
@@ -270,7 +277,7 @@ mod tests {
             play("2026-05-01T13:00:00Z", "c", "1"),
         ];
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_eq!(
             names_and_plays(&report.top_songs),
@@ -292,7 +299,7 @@ mod tests {
             }
         }
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_eq!(
             names_and_plays(&report.top_artists),
@@ -310,7 +317,7 @@ mod tests {
     fn every_artist_and_genre_on_a_track_gets_a_full_play() {
         let plays = [play("2026-05-01T10:00:00Z", "x", "1")];
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_eq!(
             names_and_plays(&report.top_artists),
@@ -331,7 +338,7 @@ mod tests {
         let mut only_catch_all = play("2026-05-01T11:00:00Z", "y", "1");
         only_catch_all.genres = vec!["music".to_string()];
 
-        let report = build_report(&[mixed, only_catch_all], "sam", 2026, Kolkata);
+        let report = build_report(&[mixed, only_catch_all], "sam", 2026, KOLKATA);
 
         assert_eq!(
             names_and_plays(&report.top_genres),
@@ -347,7 +354,7 @@ mod tests {
             play("2026-05-01T11:00:00Z", "y", "2"),
         ];
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_eq!(
             names_and_plays(&report.top_albums),
@@ -363,7 +370,7 @@ mod tests {
             play("2026-05-04T10:00:00Z", "x", "1"),
         ];
 
-        let streak = build_report(&plays, "sam", 2026, Kolkata)
+        let streak = build_report(&plays, "sam", 2026, KOLKATA)
             .longest_streak
             .unwrap();
 
@@ -379,20 +386,20 @@ mod tests {
             play("2028-01-02T10:00:00Z", "x", "1"),
         ];
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_eq!(report.recording_started.unwrap().to_string(), "2026-09-10");
         assert!(report.partial_year);
-        assert!(!build_report(&plays, "sam", 2027, Kolkata).partial_year);
-        assert!(build_report(&plays, "sam", 2028, Kolkata).partial_year);
+        assert!(!build_report(&plays, "sam", 2027, KOLKATA).partial_year);
+        assert!(build_report(&plays, "sam", 2028, KOLKATA).partial_year);
     }
 
     #[test]
     fn the_year_starts_and_ends_at_local_midnight() {
         // The first and last second of 2026 in each zone, written in UTC.
         let cases = [
-            (Kolkata, "2025-12-31T18:30:00Z", "2026-12-31T18:29:59Z"),
-            (New_York, "2026-01-01T05:00:00Z", "2027-01-01T04:59:59Z"),
+            (KOLKATA, "2025-12-31T18:30:00Z", "2026-12-31T18:29:59Z"),
+            (NEW_YORK, "2026-01-01T05:00:00Z", "2027-01-01T04:59:59Z"),
         ];
         for (zone, first, last) in cases {
             let mut plays = [play(first, "x", "1"), play(last, "x", "1")];
@@ -401,8 +408,8 @@ mod tests {
             assert!(!report.partial_year, "{zone}");
 
             // One second further out, both plays belong to the years next door.
-            plays[0].played_at -= TimeDelta::seconds(1);
-            plays[1].played_at += TimeDelta::seconds(1);
+            plays[0].played_at -= SignedDuration::from_secs(1);
+            plays[1].played_at += SignedDuration::from_secs(1);
             let total = |year| build_report(&plays, "sam", year, zone).total_plays;
             assert_eq!([total(2025), total(2026), total(2027)], [1, 0, 1], "{zone}");
         }
@@ -412,8 +419,8 @@ mod tests {
     fn a_new_day_starts_at_local_midnight() {
         // The last second of 1 May and the first second of 2 May in each zone.
         let cases = [
-            (Kolkata, "2026-05-01T18:29:59Z", "2026-05-01T18:30:00Z"),
-            (New_York, "2026-05-02T03:59:59Z", "2026-05-02T04:00:00Z"),
+            (KOLKATA, "2026-05-01T18:29:59Z", "2026-05-01T18:30:00Z"),
+            (NEW_YORK, "2026-05-02T03:59:59Z", "2026-05-02T04:00:00Z"),
         ];
         for (zone, before, after) in cases {
             let plays = [play(before, "x", "1"), play(after, "x", "1")];
@@ -432,7 +439,7 @@ mod tests {
     fn daylight_saving_changes_move_the_local_hour() {
         let hours = |times: [&str; 2]| {
             let plays = times.map(|time| play(time, "x", "1"));
-            build_report(&plays, "sam", 2026, New_York).plays_by_hour
+            build_report(&plays, "sam", 2026, NEW_YORK).plays_by_hour
         };
 
         // Clocks jump from 01:59:59 to 03:00:00 on 8 March, so hour 2 does not exist.
@@ -465,7 +472,7 @@ mod tests {
 
         for _ in 0..plays.len() {
             plays.rotate_left(1);
-            let report = build_report(&plays, "sam", 2026, Kolkata);
+            let report = build_report(&plays, "sam", 2026, KOLKATA);
 
             assert_eq!(
                 names_and_plays(&report.top_songs),
@@ -492,12 +499,12 @@ mod tests {
     }
 
     /// The longest streak as (days, start, end), with one play at noon UTC on each date.
-    fn streak_of(dates: &[&str], year: i32) -> (u32, String, String) {
+    fn streak_of(dates: &[&str], year: i16) -> (u32, String, String) {
         let plays: Vec<Play> = dates
             .iter()
             .map(|date| play(&format!("{date}T12:00:00Z"), "x", "1"))
             .collect();
-        let streak = build_report(&plays, "sam", year, Kolkata)
+        let streak = build_report(&plays, "sam", year, KOLKATA)
             .longest_streak
             .unwrap();
         (
@@ -561,7 +568,7 @@ mod tests {
 
     #[test]
     fn no_plays_give_an_empty_report() {
-        let report = build_report(&[], "sam", 2026, Kolkata);
+        let report = build_report(&[], "sam", 2026, KOLKATA);
 
         assert_no_stats(&report);
         assert!(report.recording_started.is_none());
@@ -575,7 +582,7 @@ mod tests {
             play("2027-05-01T10:00:00Z", "x", "1"),
         ];
 
-        let report = build_report(&plays, "sam", 2026, Kolkata);
+        let report = build_report(&plays, "sam", 2026, KOLKATA);
 
         assert_no_stats(&report);
         assert_eq!(report.recording_started.unwrap().to_string(), "2025-05-01");
@@ -588,7 +595,7 @@ mod tests {
         bare.genres.clear();
         bare.album.clear();
 
-        let report = build_report(&[bare], "sam", 2026, Kolkata);
+        let report = build_report(&[bare], "sam", 2026, KOLKATA);
 
         assert_eq!(report.total_plays, 1);
         assert_eq!(report.estimated_minutes, 3);

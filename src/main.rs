@@ -9,9 +9,10 @@ use std::env;
 use std::error::Error;
 use std::process::ExitCode;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 
 const DEFAULT_PORT: u16 = 4600;
+const DEFAULT_TIME_ZONE: &str = "Asia/Kolkata";
 
 const USAGE: &str = "usage: navirewind <COMMAND>
 
@@ -75,13 +76,13 @@ fn load_report(year: &str) -> Result<stats::Report, Box<dyn Error>> {
         .map_err(|_| format!("'{year}' is not a valid year"))?;
     let db_path = required_setting("DB_PATH")?;
     let username = required_setting("ND_USER")?;
-    let time_zone = match env::var("TZ_NAME") {
-        Ok(name) => name
-            .parse()
-            .map_err(|_| format!("TZ_NAME '{name}' is not a known time zone"))?,
-        Err(env::VarError::NotPresent) => Tz::Asia__Kolkata,
+    let zone_name = match env::var("TZ_NAME") {
+        Ok(name) => name,
+        Err(env::VarError::NotPresent) => DEFAULT_TIME_ZONE.to_string(),
         Err(error) => return Err(format!("TZ_NAME: {error}").into()),
     };
+    let time_zone = TimeZone::get(&zone_name)
+        .map_err(|_| format!("TZ_NAME '{zone_name}' is not a known time zone"))?;
 
     let db = db::open_snapshot(&db_path)?;
     let user = db::find_user(&db, &username)
@@ -90,7 +91,7 @@ fn load_report(year: &str) -> Result<stats::Report, Box<dyn Error>> {
     let plays = db::load_plays(&db, &user.id).map_err(|e| {
         format!("cannot read plays from {db_path}, which needs Navidrome 0.59.0 or later: {e}")
     })?;
-    Ok(stats::build_report(&plays, &user.name, year, time_zone))
+    Ok(stats::build_report(&plays, &user.name, year, &time_zone))
 }
 
 fn port_setting() -> Result<u16, String> {
