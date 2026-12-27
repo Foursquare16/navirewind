@@ -89,6 +89,7 @@ export function makeTape(layers, depth, build) {
 
   function measure() {
     if (!layers[0].clientWidth) return; // The slide is hidden.
+    if (run?.playState === "idle") shown = 1; // Cancelled, maybe with the tape wound in.
     const unit = layers[0].clientWidth / 390;
     const { pieces, shadow } = build(place);
     const strips = layers.map(() => []);
