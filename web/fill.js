@@ -25,7 +25,7 @@ export function fillSlides(report) {
 
   fillMinutes(report);
   fillSongs(report.top_songs);
-  if (report.top_artist) fillArtist(report.top_artist);
+  if (report.top_artists.length > 0) fillArtist(report.top_artists[0]);
   fillAlbums(report.top_albums);
   fillGenres(report.top_genres);
   fillDays(report.busiest_day, report.longest_streak);
@@ -34,7 +34,7 @@ export function fillSlides(report) {
 
   const hasData = {
     songs: report.top_songs.length > 0,
-    artist: report.top_artist !== null,
+    artist: report.top_artists.length > 0,
     albums: report.top_albums.length > 0,
     genres: report.top_genres.length > 0,
   };
@@ -145,7 +145,7 @@ function fillSummary(report) {
     ["Estimated minutes", number(report.estimated_minutes)],
     ["Plays", number(report.total_plays)],
     ["Top song", report.top_songs[0]?.name],
-    ["Top artist", report.top_artist?.name],
+    ["Top artist", report.top_artists[0]?.name],
     ["Top album", report.top_albums[0]?.name],
     ["Top genre", report.top_genres[0]?.name],
   ];

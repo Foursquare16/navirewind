@@ -38,7 +38,7 @@ pub struct Report {
     /// Sum of track lengths. A scrobble does not prove the whole track was heard.
     pub estimated_minutes: u64,
     pub top_songs: Vec<Ranked>,
-    pub top_artist: Option<Ranked>,
+    pub top_artists: Vec<Ranked>,
     pub top_albums: Vec<Ranked>,
     pub top_genres: Vec<Ranked>,
     pub busiest_day: Option<BusiestDay>,
@@ -134,7 +134,7 @@ pub fn build_report(plays: &[Play], username: &str, year: i32, time_zone: Tz) ->
         total_plays,
         estimated_minutes: (seconds / 60.0).round() as u64,
         top_songs: top(songs),
-        top_artist: top(artists).into_iter().next(),
+        top_artists: top(artists),
         top_albums: top(albums),
         top_genres: top(genres),
         busiest_day: busiest_day(&plays_by_day),
@@ -280,12 +280,42 @@ mod tests {
     }
 
     #[test]
+    fn the_five_top_artists_are_ranked_by_plays_then_name() {
+        // Six artists: e and b tie for second place, and f does not make the list.
+        let counts = [("a", 2), ("b", 4), ("c", 3), ("d", 5), ("e", 4), ("f", 1)];
+        let mut plays = Vec::new();
+        for (id, count) in counts {
+            for _ in 0..count {
+                let mut play = play("2026-05-01T10:00:00Z", id, "1");
+                play.artists = vec![artist(id)];
+                plays.push(play);
+            }
+        }
+
+        let report = build_report(&plays, "sam", 2026, Kolkata);
+
+        assert_eq!(
+            names_and_plays(&report.top_artists),
+            [
+                ("Band d", 5),
+                ("Band b", 4),
+                ("Band e", 4),
+                ("Band c", 3),
+                ("Band a", 2)
+            ]
+        );
+    }
+
+    #[test]
     fn every_artist_and_genre_on_a_track_gets_a_full_play() {
         let plays = [play("2026-05-01T10:00:00Z", "x", "1")];
 
         let report = build_report(&plays, "sam", 2026, Kolkata);
 
-        assert_eq!(report.top_artist.unwrap().name, "Band a");
+        assert_eq!(
+            names_and_plays(&report.top_artists),
+            [("Band a", 1), ("Band b", 1)]
+        );
         assert_eq!(
             names_and_plays(&report.top_genres),
             [("Pop", 1), ("Rock", 1)]
@@ -450,7 +480,10 @@ mod tests {
             assert!(
                 album_artists.eq(["a", "b", "c", "d", "e"].map(|id| format!("Artist of {id}")))
             );
-            assert_eq!(report.top_artist.unwrap().name, "Band a");
+            assert_eq!(
+                names_and_plays(&report.top_artists),
+                ["Band a", "Band b", "Band c", "Band d", "Band e"].map(|name| (name, 1))
+            );
             assert_eq!(report.busiest_day.unwrap().date.to_string(), "2026-05-01");
             let streak = report.longest_streak.unwrap();
             assert_eq!(streak.start.to_string(), "2026-05-01");
@@ -518,7 +551,7 @@ mod tests {
         assert_eq!(report.total_plays, 0);
         assert_eq!(report.estimated_minutes, 0);
         assert!(report.top_songs.is_empty());
-        assert!(report.top_artist.is_none());
+        assert!(report.top_artists.is_empty());
         assert!(report.top_albums.is_empty());
         assert!(report.top_genres.is_empty());
         assert!(report.busiest_day.is_none());
@@ -560,7 +593,7 @@ mod tests {
         assert_eq!(report.total_plays, 1);
         assert_eq!(report.estimated_minutes, 3);
         assert_eq!(names_and_plays(&report.top_songs), [("Song x", 1)]);
-        assert!(report.top_artist.is_none());
+        assert!(report.top_artists.is_empty());
         assert!(report.top_genres.is_empty());
         assert!(report.top_albums.is_empty());
     }

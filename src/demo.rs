@@ -134,7 +134,7 @@ mod tests {
 
         assert!(report.estimated_minutes > 0);
         assert_eq!(report.top_songs.len(), 5);
-        assert!(report.top_artist.is_some());
+        assert_eq!(report.top_artists.len(), 5);
         assert_eq!(report.top_albums.len(), 5);
         assert_eq!(report.top_genres.len(), 5);
         assert!(report.busiest_day.is_some());
