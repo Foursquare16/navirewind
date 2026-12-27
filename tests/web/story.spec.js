@@ -103,3 +103,21 @@ test("makes no sound when started without it", async ({ page }) => {
   await start(page, { button: "#without-sound" });
   expect(await loudest()).toBe(0);
 });
+
+test("tells a screen reader about the slides you move to, not about those from the timer", async ({ page }) => {
+  await start(page);
+  const main = page.locator("main");
+  await goTo(page, "minutes");
+  await expect(main).toHaveAttribute("aria-live", "polite");
+  await page.evaluate(() =>
+    document
+      .getAnimations()
+      .find(({ effect }) => effect.target.matches(".progress i"))
+      .finish(),
+  );
+  await expectSlide(page, "songs");
+  await expect(main).toHaveAttribute("aria-live", "off");
+  await page.keyboard.press("ArrowRight");
+  await expectSlide(page, "artist");
+  await expect(main).toHaveAttribute("aria-live", "polite");
+});

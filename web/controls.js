@@ -66,9 +66,11 @@ export function startStory(slides, goBack, showCard) {
     };
   }
 
-  function show(index, direction = 1) {
+  function show(index, { direction = 1, byTimer = false } = {}) {
     if (index > last) return;
     index = Math.max(index, 0); // Back on the first slide plays it again.
+    // A slide takes longer to read out than to watch, so those from the timer would pile up.
+    main.setAttribute("aria-live", byTimer ? "off" : "polite");
 
     // Cancelling everything first is what makes fast taps and replays safe.
     animations.forEach((animation) => animation.cancel());
@@ -119,7 +121,7 @@ export function startStory(slides, goBack, showCard) {
     const timer = player(start)(bars[index], [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
       lasts: slide.seconds * 1000,
     });
-    timer.onfinish = () => show(current + 1);
+    timer.onfinish = () => show(current + 1, { byTimer: true });
   }
 
   function color({ ground, bar }) {
@@ -163,7 +165,7 @@ export function startStory(slides, goBack, showCard) {
     if (event.timeStamp - time > TAP_MS) {
       setPaused(wasPaused);
     } else if (event.clientX < innerWidth / 3) {
-      show(current - 1, -1);
+      show(current - 1, { direction: -1 });
     } else if (current < last) {
       show(current + 1);
     } else {
@@ -177,7 +179,7 @@ export function startStory(slides, goBack, showCard) {
   });
   main.addEventListener("contextmenu", (event) => event.preventDefault());
 
-  back.addEventListener("click", () => show(current - 1, -1));
+  back.addEventListener("click", () => show(current - 1, { direction: -1 }));
   next.addEventListener("click", () => (current === last ? rewind() : show(current + 1)));
   pause.addEventListener("click", () => setPaused(!paused));
   find("#rewind").addEventListener("click", rewind);
@@ -193,7 +195,7 @@ export function startStory(slides, goBack, showCard) {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (find("#card").open) return;
     if (event.key === "ArrowRight") show(current + 1);
-    if (event.key === "ArrowLeft") show(current - 1, -1);
+    if (event.key === "ArrowLeft") show(current - 1, { direction: -1 });
     if (event.key === " " && !reducedMotion.matches && !event.target.closest("button")) setPaused(!paused);
   });
 

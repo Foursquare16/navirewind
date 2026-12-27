@@ -12,9 +12,10 @@
   <script type="module" src="story.js"></script>
 </head>
 <body>
-  <main tabindex="-1">
+  <!-- A screen reader reads out what appears here. controls.js turns that off when the timer moves on. -->
+  <main tabindex="-1" aria-live="polite">
     <!-- The two screens before the story: a message, and the choice of sound. -->
-    <section id="message" class="cover" aria-live="polite">
+    <section id="message" class="cover">
       <div class="cassette" data-copy="cassette" aria-hidden="true"></div>
       <h1>Loading your year…</h1>
       <p></p>
