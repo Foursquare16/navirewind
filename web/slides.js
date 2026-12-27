@@ -7,6 +7,7 @@ import { find, findAll } from "./page.js";
 import { hoursLine } from "./paths.js";
 
 const FALL = "cubic-bezier(.55, 0, .9, .45)"; // Speeds up like something heavy.
+const GRAVITY = "cubic-bezier(.33, 0, .67, .33)"; // A steady fall, for long ways down.
 const RISE = "cubic-bezier(.1, .7, .3, 1)"; // Slows down like something thrown up.
 const smooth = (t) => t * t * (3 - 2 * t);
 const speedUp = (t) => t * t;
@@ -298,33 +299,27 @@ function playAlbums(play, cue, tape) {
   const albums = findAll("#albums .album").reverse();
   const first = albums.at(-1);
   const every = 480;
-  const lift = (row) => first.offsetTop - row.offsetTop; // Puts a row in the place of number 1.
+  const fall = 560;
   dropHeading(play, "#albums");
 
   // The tape falls down from above like a rope ladder.
   tape.move(play, [[0, 0, speedUp], [1, 1]], { lasts: 620 });
   cue.pull(0, 620);
 
-  // Each album slides in at the top and pushes the others one step down.
+  // Each album falls from above the screen all the way to its own place, the lowest one first.
+  // One long fall per album stays smooth where several short pushes looked like jumps.
   albums.forEach((row, index) => {
     const isFirst = row === first;
     const at = 380 + index * every + (isFirst ? 220 : 0);
-    const lasts = isFirst ? 760 : 420;
-    const landed = at + lasts * 0.7;
+    const landed = at + fall;
+    const { y, height } = tape.place(row);
     play(row, [
-      { transform: `translateY(calc(${lift(row)}px - 340 * var(--u))) rotateX(${isFirst ? -720 : -80}deg)`, easing: isFirst ? "cubic-bezier(.4, 0, .8, .7)" : FALL },
-      { transform: `translateY(${lift(row) + 8}px) rotateX(${isFirst ? 0 : 14}deg)`, offset: 0.7, easing: "ease-out" },
-      { transform: `translateY(${lift(row) - 5}px) rotateX(-6deg)`, offset: 0.85, easing: "ease-in" },
-      { transform: `translateY(${lift(row)}px) rotateX(0deg)` },
-    ], { at, lasts });
-    albums.slice(0, index).forEach((below) => {
-      play(below, [
-        { transform: `translateY(${lift(albums[index - 1])}px) rotateX(0deg)`, easing: FALL },
-        { transform: `translateY(${lift(row) + 8}px) rotateX(0deg)`, offset: 0.4, easing: "ease-out" },
-        { transform: `translateY(${lift(row) - 5}px) rotateX(0deg)`, offset: 0.7, easing: "ease-in" },
-        { transform: `translateY(${lift(row)}px) rotateX(0deg)` },
-      ], { at: landed - 100, lasts: 260 });
-    });
+      { transform: `${move(0, -y - height - 30)} rotateX(${isFirst ? -360 : -50}deg)`, easing: GRAVITY },
+      { transform: `${move(0, 0)} rotateX(0deg)`, offset: 0.64, easing: "ease-out" },
+      { transform: `${move(0, 9)} rotateX(9deg)`, offset: 0.75, easing: "ease-in-out" },
+      { transform: `${move(0, -4)} rotateX(-4deg)`, offset: 0.89, easing: "ease-in-out" },
+      { transform: `${move(0, 0)} rotateX(0deg)` },
+    ], { at, lasts: fall / 0.64 });
     if (isFirst) {
       cue.whoosh(at, 500);
       cue.thud(landed);
