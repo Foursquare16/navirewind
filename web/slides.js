@@ -201,8 +201,9 @@ function playSongs(play, cue, tape) {
   const landing = (index) => 120 + index * every + 390;
   cases.forEach((row, index) => {
     const side = index % 2 ? 1 : -1;
+    const above = -tape.place(row).y - 340; // Out of sight, however low its place is.
     play(row, [
-      { transform: `${move(side * 110, -620, 260)} rotateX(${side * 150}deg) rotateZ(${side * 38}deg)`, easing: "cubic-bezier(.45, 0, .8, .6)" },
+      { transform: `${move(side * 110, above, 260)} rotateX(${side * 150}deg) rotateZ(${side * 38}deg)`, easing: "cubic-bezier(.45, 0, .8, .6)" },
       { transform: `${move(side * 4, 0, 0)} rotateX(0deg) rotateZ(${side * -2.5}deg)`, offset: 0.68, easing: "ease-out" },
       { transform: `${move(side * 2, -7, 0)} rotateX(0deg) rotateZ(${side * 1.5}deg)`, offset: 0.83, easing: "ease-in" },
       { transform: `${move(0, 0, 0)} rotateX(0deg) rotateZ(0deg)` },
