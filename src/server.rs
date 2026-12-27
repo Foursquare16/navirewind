@@ -100,8 +100,13 @@ mod tests {
         for (path, content_type, content) in [
             ("/", "text/html", "<!doctype html>"),
             ("/style.css", "text/css", "@font-face"),
+            ("/slides.css", "text/css", "#intro"),
             ("/story.js", "text/javascript", "report.json"),
+            ("/controls.js", "text/javascript", "startStory"),
+            ("/fill.js", "text/javascript", "fillSlides"),
             ("/page.js", "text/javascript", "setText"),
+            ("/paths.js", "text/javascript", "makeTapes"),
+            ("/slides.js", "text/javascript", "makeSlides"),
             ("/sound.js", "text/javascript", "AudioContext"),
             ("/tape.js", "text/javascript", "makeTape"),
             ("/fonts/google-sans-flex.woff2", "font/woff2", "wOF2"),

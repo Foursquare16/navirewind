@@ -7,7 +7,7 @@ pub struct WebFile {
     pub content: &'static [u8],
 }
 
-pub const FILES: [WebFile; 8] = [
+pub const FILES: [WebFile; 13] = [
     WebFile {
         path: "index.html",
         content_type: "text/html; charset=utf-8",
@@ -19,14 +19,39 @@ pub const FILES: [WebFile; 8] = [
         content: include_bytes!("../web/style.css"),
     },
     WebFile {
+        path: "slides.css",
+        content_type: "text/css; charset=utf-8",
+        content: include_bytes!("../web/slides.css"),
+    },
+    WebFile {
         path: "story.js",
         content_type: "text/javascript; charset=utf-8",
         content: include_bytes!("../web/story.js"),
     },
     WebFile {
+        path: "controls.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/controls.js"),
+    },
+    WebFile {
+        path: "fill.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/fill.js"),
+    },
+    WebFile {
         path: "page.js",
         content_type: "text/javascript; charset=utf-8",
         content: include_bytes!("../web/page.js"),
+    },
+    WebFile {
+        path: "paths.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/paths.js"),
+    },
+    WebFile {
+        path: "slides.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/slides.js"),
     },
     WebFile {
         path: "sound.js",

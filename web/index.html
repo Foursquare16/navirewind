@@ -5,95 +5,285 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:">
   <title>navirewind</title>
-  <meta name="theme-color" content="#d9e5e6">
+  <meta name="theme-color" content="#2f9fd0">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="slides.css">
   <script type="module" src="story.js"></script>
 </head>
 <body>
-  <main aria-live="polite">
-    <section id="message">
+  <main tabindex="-1">
+    <!-- The two screens before the story: a message, and the choice of sound. -->
+    <section id="message" class="cover" aria-live="polite">
+      <div class="cassette" data-copy="cassette" aria-hidden="true"></div>
       <h1>Loading your year…</h1>
       <p></p>
     </section>
 
-    <section id="intro" hidden>
-      <h1>
-        <span class="owner fit"></span>
-        <span class="year fit"></span>
-        in music
-      </h1>
-      <div class="stripes"></div>
-      <p class="since"></p>
+    <section id="start" class="cover" hidden>
+      <div class="cassette" data-copy="cassette" aria-hidden="true"></div>
+      <h1><span class="owner clamp"></span> <span class="year"></span> in music</h1>
+      <p>Tap to move on, hold to pause.</p>
+      <div class="choices">
+        <button id="with-sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="line" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg>Play with sound</button>
+        <button id="without-sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="line" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>Play without sound</button>
+      </div>
     </section>
 
-    <section id="time" hidden>
-      <h2>Your listening time</h2>
-      <p><span class="minutes fit"></span> <span class="unit"></span></p>
-      <div class="stripes"></div>
-      <p class="unit plays"></p>
-      <p class="note">Estimated from full track lengths, so skipped endings still count.</p>
+    <section id="intro" hidden>
+      <h1 class="screen-reader"><span class="owner"></span> <span class="year"></span> in music</h1>
+      <div class="desk" aria-hidden="true"></div>
+      <div class="world">
+        <div class="title">
+          <p aria-hidden="true"><span class="owner clamp"></span>year in music</p>
+          <p class="since"></p>
+        </div>
+        <div class="camera" aria-hidden="true">
+          <div class="jolt">
+            <div class="year-space"></div>
+            <canvas class="tape-back"></canvas>
+            <div class="player" data-copy="player"></div>
+            <canvas class="tape-front"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="minutes" hidden>
+      <div class="scene">
+        <h2>Your listening time</h2>
+        <div class="machine">
+          <canvas class="tape-back" aria-hidden="true"></canvas>
+          <div class="counter" aria-hidden="true">
+            <div class="block"><div class="block-top"></div><div class="block-side"></div><div class="wheels"></div></div>
+          </div>
+          <p class="total"><span class="screen-reader amount"></span> <span class="unit"></span></p>
+          <p class="plays"></p>
+          <p class="note">Estimated from full track lengths, so skipped endings still count.</p>
+          <div class="reel-space" aria-hidden="true">
+            <div class="big-reel">
+              <svg class="rim" viewBox="-50 -50 100 100"><circle r="50" fill="#5b2f22"/></svg>
+              <svg class="wound" viewBox="-50 -50 100 100"><use href="#wound-tape"/></svg>
+              <svg class="hub" viewBox="-50 -50 100 100"><use href="#hub"/></svg>
+            </div>
+          </div>
+          <canvas class="tape-front" aria-hidden="true"></canvas>
+        </div>
+      </div>
     </section>
 
     <!-- Safari stops announcing a list when CSS hides its numbers, so the role says it again. -->
     <section id="songs" hidden>
-      <h2>Your top songs</h2>
-      <ol role="list"></ol>
+      <div class="desk" aria-hidden="true"></div>
+      <div class="scene">
+        <h2>Your top songs</h2>
+        <div class="stack">
+          <canvas class="tape-back" aria-hidden="true"></canvas>
+          <ol role="list"></ol>
+          <canvas class="tape-front" aria-hidden="true"></canvas>
+        </div>
+      </div>
     </section>
 
     <section id="artist" hidden>
-      <h2>Your top artist</h2>
-      <p class="name fit" dir="auto"></p>
-      <div class="stripes"></div>
-      <p class="unit plays"></p>
+      <div class="scene">
+        <h2>Your top artist</h2>
+        <div class="close-up">
+          <div class="sticker">
+            <p class="name clamp"></p>
+            <p class="plays"><b></b> <span></span></p>
+          </div>
+          <div class="big-window" aria-hidden="true">
+            <span class="pack left"></span><span class="pack right"></span>
+            <svg class="reel left"><use href="#reel"/></svg>
+            <svg class="reel right"><use href="#reel"/></svg>
+          </div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+      </div>
     </section>
 
     <section id="albums" hidden>
-      <h2>Your top albums</h2>
-      <ol role="list"></ol>
+      <div class="ladder">
+        <canvas aria-hidden="true"></canvas>
+        <div class="scene">
+          <h2>Your top albums</h2>
+          <ol role="list"></ol>
+        </div>
+      </div>
     </section>
 
     <section id="genres" hidden>
-      <h2>Your top genres</h2>
-      <ol role="list"></ol>
+      <div class="scene">
+        <h2>Your top genres</h2>
+        <div class="strips">
+          <canvas aria-hidden="true"></canvas>
+          <ol role="list"></ol>
+        </div>
+      </div>
     </section>
 
     <section id="days" hidden>
-      <h2>Your busiest day</h2>
-      <p class="busiest fit"></p>
-      <p class="unit busiest-plays"></p>
-      <div class="stripes"></div>
-      <h2>Your longest streak</h2>
-      <p><span class="streak fit"></span> <span class="unit"></span></p>
-      <p class="streak-dates"></p>
+      <div class="scene">
+        <div class="threaded">
+          <canvas class="tape-back" aria-hidden="true"></canvas>
+          <h2>Your busiest day</h2>
+          <div class="calendar">
+            <div class="page">
+              <p class="date"><b></b> <span></span></p>
+              <p class="plays"></p>
+            </div>
+            <div class="leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="rings" aria-hidden="true"><i></i><i></i></div>
+          </div>
+          <h2>Your longest streak</h2>
+          <p class="streak"><b></b> <span></span></p>
+          <p class="streak-dates"></p>
+          <div class="blocks" aria-hidden="true"></div>
+          <canvas class="tape-front" aria-hidden="true"></canvas>
+        </div>
+      </div>
     </section>
 
     <section id="hours" hidden>
-      <h2>Your day in music</h2>
-      <p class="peak"></p>
-      <div class="chart" aria-hidden="true"></div>
-      <div class="hour-labels" aria-hidden="true">
-        <span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span>
+      <div class="scene">
+        <h2>Your day in music</h2>
+        <p class="peak"></p>
+        <div class="track" aria-hidden="true">
+          <div class="pillars"></div>
+          <canvas></canvas>
+          <div class="rider"><svg><use href="#reel"/></svg><span></span></div>
+        </div>
+        <div class="hour-labels" aria-hidden="true"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span></div>
       </div>
     </section>
 
     <section id="summary" hidden>
-      <h2><span class="owner"></span> <span class="year"></span> in music</h2>
-      <dl></dl>
-      <p class="since"></p>
+      <div class="desk" aria-hidden="true"></div>
+      <div class="world" aria-hidden="true">
+        <div class="jolt">
+          <div class="year-space"></div>
+          <canvas class="tape-back"></canvas>
+          <div class="player" data-copy="player"></div>
+          <canvas class="tape-front"></canvas>
+        </div>
+      </div>
+      <div class="ejected">
+        <div class="insert">
+          <h2></h2>
+          <dl></dl>
+          <p class="since"></p>
+        </div>
+        <button id="rewind" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12L2 10zM18 4v12l-8-6z"/></svg>Rewind</button>
+      </div>
     </section>
+
+    <!-- Both cover the screen while one slide changes into the next. -->
+    <div class="sweep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <svg class="portal" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#wound-tape"/><use href="#hub"/></svg>
   </main>
 
-  <nav aria-label="Slides" hidden>
-    <div class="cassette">
-      <span class="reel"></span>
-      <span id="position"></span>
-      <span class="reel"></span>
-    </div>
-    <div class="keys">
-      <button id="back" type="button">Back</button>
-      <button id="next" type="button">Next</button>
-    </div>
+  <button id="mute" type="button" aria-label="Mute" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="line on" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/><path class="line off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
+  </button>
+  <div class="progress" aria-hidden="true"></div>
+  <nav class="controls" aria-label="Slides" hidden>
+    <button id="back" type="button">Back</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="next" type="button">Next</button>
   </nav>
+
+  <!-- Drawings that several slides use. -->
+  <svg width="0" height="0" aria-hidden="true">
+    <symbol id="reel" viewBox="-20 -20 40 40">
+      <circle r="19" fill="#d9e5e6"/>
+      <circle r="11" fill="#2a1a40"/>
+      <g fill="#d9e5e6">
+        <path id="tooth" d="M-2.2-12h4.4v5h-4.4z"/>
+        <use href="#tooth" transform="rotate(60)"/>
+        <use href="#tooth" transform="rotate(120)"/>
+        <use href="#tooth" transform="rotate(180)"/>
+        <use href="#tooth" transform="rotate(240)"/>
+        <use href="#tooth" transform="rotate(300)"/>
+      </g>
+      <!-- An uneven mark makes the turning visible. -->
+      <circle cy="-15" r="1.8" fill="#d8401b"/>
+    </symbol>
+    <defs>
+    <g id="wound-tape">
+      <circle r="50" fill="#8a4b35"/>
+      <g fill="none" stroke="#6d3626"><circle r="47"/><circle r="44"/><circle r="41"/><circle r="38"/></g>
+    </g>
+    <g id="hub">
+      <circle r="34" fill="#d9e5e6"/>
+      <circle r="24" fill="currentColor"/>
+      <g fill="#d9e5e6">
+        <path id="cog" d="M-3-25h6v7h-6z"/>
+        <use href="#cog" transform="rotate(60)"/>
+        <use href="#cog" transform="rotate(120)"/>
+        <use href="#cog" transform="rotate(180)"/>
+        <use href="#cog" transform="rotate(240)"/>
+        <use href="#cog" transform="rotate(300)"/>
+      </g>
+      <circle cy="-29" r="2.5" fill="#d8401b"/>
+    </g>
+    </defs>
+  </svg>
+
+  <!-- fill.js puts a copy into every element with a matching data-copy. -->
+  <template id="cassette">
+    <div class="label"><span class="owner one-line"></span><span class="year"></span></div>
+    <div class="window">
+      <span class="pack left"></span><span class="pack right"></span>
+      <svg class="reel left"><use href="#reel"/></svg>
+      <svg class="reel right"><use href="#reel"/></svg>
+    </div>
+    <div class="foot"></div>
+  </template>
+
+  <template id="player">
+    <div class="player-top"></div>
+    <div class="player-side"></div>
+    <div class="front">
+      <div class="slot"><div class="cassette" data-copy="cassette"></div></div>
+      <div class="lid"><div class="glare"></div></div>
+      <div class="keys">
+        <span class="key"><svg viewBox="0 0 20 20"><path d="M10 4v12L2 10zM18 4v12l-8-6z"/></svg></span>
+        <span class="key"><svg viewBox="0 0 20 20"><path d="M5 5h10v10H5z"/></svg></span>
+        <span class="key play-key"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z"/></svg></span>
+        <span class="key"><svg viewBox="0 0 20 20"><path d="M2 4v12l8-6zM10 4v12l8-6z"/></svg></span>
+      </div>
+      <div class="grille"></div>
+    </div>
+  </template>
+
+  <template id="first-song">
+    <li class="winner">
+      <div class="cassette">
+        <div class="back" aria-hidden="true"></div>
+        <div class="face">
+          <div class="label"><span class="screen-reader">1</span><span class="name clamp"></span><span class="by one-line"></span></div>
+          <div class="window" aria-hidden="true">
+            <span class="pack left"></span><span class="pack right"></span>
+            <svg class="reel left"><use href="#reel"/></svg>
+            <svg class="reel right"><use href="#reel"/></svg>
+          </div>
+          <span class="plays"><b></b> <span></span></span>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <template id="song">
+    <li class="case"><span class="rank"></span><span class="name one-line"></span><span class="by one-line"></span><span class="plays"><b></b> <span></span></span></li>
+  </template>
+
+  <template id="album">
+    <li class="album"><span class="rank"></span><span class="name clamp"></span><span class="by one-line"></span><span class="plays"><b></b> <span></span></span></li>
+  </template>
+
+  <template id="genre">
+    <li class="genre"><span class="name one-line"></span><span class="plays"></span><span class="reel" aria-hidden="true"><svg><use href="#reel"/></svg></span></li>
+  </template>
 </body>
 </html>
