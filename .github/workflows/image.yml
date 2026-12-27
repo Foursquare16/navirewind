@@ -1,8 +1,9 @@
-# Pushing a tag like v1.0.0 publishes ghcr.io/foursquare16/navirewind:1.0.0.
+# Every push to main runs the tests. A tag like v1.0.0 also publishes ghcr.io/foursquare16/navirewind:1.0.0.
 name: image
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -16,6 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check that the tag matches the version in Cargo.toml
+        if: github.ref_type == 'tag'
         run: |
           version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
@@ -23,8 +25,15 @@ jobs:
             exit 1
           fi
       - run: cargo test --locked
+      - name: Test the story in real browsers
+        working-directory: tests/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit
+          npx playwright test
 
   publish:
+    if: github.ref_type == 'tag'
     needs: test
     runs-on: ubuntu-24.04
     # Only this job may publish, so the tests never run with that right.
