@@ -64,6 +64,7 @@ mod tests {
                 "notes.txt",
                 "page.js",
                 "report.json",
+                "sound.js",
                 "story.js",
                 "style.css",
                 "tape.js",

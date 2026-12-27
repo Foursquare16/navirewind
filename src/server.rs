@@ -102,6 +102,7 @@ mod tests {
             ("/style.css", "text/css", "@font-face"),
             ("/story.js", "text/javascript", "report.json"),
             ("/page.js", "text/javascript", "setText"),
+            ("/sound.js", "text/javascript", "AudioContext"),
             ("/tape.js", "text/javascript", "makeTape"),
             ("/fonts/google-sans-flex.woff2", "font/woff2", "wOF2"),
             ("/fonts/OFL.txt", "text/plain", "SIL OPEN FONT LICENSE"),
