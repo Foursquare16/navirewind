@@ -28,7 +28,6 @@ export async function showCard(report) {
 
   const image = find("img", dialog);
   if (!image.src) {
-    await document.fonts.load("800 1em 'Google Sans Flex'"); // A canvas does not wait for a font.
     image.src = drawCard(report).toDataURL("image/png");
     image.alt = describe(report);
     const link = find("a", dialog);

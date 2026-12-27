@@ -32,8 +32,9 @@ try {
   document.title = `${report.username}’s ${report.year} in music`;
 
   if (report.total_plays > 0) {
-    // The tape is fitted round the text, so the font has to be there first.
-    await Promise.all([document.fonts.load("400 1em 'Google Sans Flex'"), document.fonts.load("800 1em 'Google Sans Flex'")]);
+    // The tape is fitted round the text and the card is a canvas, so the font has to be there first.
+    // If it is blocked, the story uses the system's font.
+    await Promise.allSettled([document.fonts.load("400 1em 'Google Sans Flex'"), document.fonts.load("800 1em 'Google Sans Flex'")]);
     const ids = fillSlides(report);
     find("#message").hidden = true;
     find("#start").hidden = false;
