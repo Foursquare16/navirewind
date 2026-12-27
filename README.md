@@ -189,11 +189,9 @@ docker compose run --rm navirewind report --year 2026
 
 ### Published image
 
-From version 1.0.0, each release is also published as an image for 64-bit Intel and AMD computers. To use it instead
-of building, replace `build: .` in `compose.yaml` with `image: ghcr.io/foursquare16/navirewind:1.0.0`. For other
-computers, such as a Raspberry Pi, keep `build: .`.
-
-Release 1.0.0 shows simple slides. The animated story and the sounds came after it, so build from source to see them.
+Each release is also published as an image for 64-bit Intel and AMD computers. To use it instead of building, replace
+`build: .` in `compose.yaml` with `image: ghcr.io/foursquare16/navirewind:1.1.0`. For other computers, such as a
+Raspberry Pi, keep `build: .`.
 
 ## How it works
 
