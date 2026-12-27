@@ -31,7 +31,9 @@ export function startSound(startMuted) {
     volume = context.createGain();
     // Holds the level down when several sounds land together.
     volume.connect(context.createDynamicsCompressor()).connect(context.destination);
-    setMuted(startMuted);
+    // Set at once. The fade in setMuted would let the first click of a silent story through.
+    muted = startMuted;
+    volume.gain.value = muted ? 0 : LOUDNESS;
     stopSounds();
   } catch (error) {
     console.warn("This browser has no Web Audio, so the story is silent.", error);
