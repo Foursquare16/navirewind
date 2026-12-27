@@ -58,6 +58,7 @@ mod tests {
             names,
             [
                 "OFL.txt",
+                "card.js",
                 "controls.js",
                 "fill.js",
                 "fonts",

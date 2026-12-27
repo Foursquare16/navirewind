@@ -5,14 +5,19 @@ import { addCopy, find, findAll, setText } from "./page.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const BLOCKS = 8; // Day blocks for the streak. The last is cut off by the edge of the screen.
 
-const number = (value) => value.toLocaleString("en");
+export const number = (value) => value.toLocaleString("en");
 const playWord = (plays) => (plays === 1 ? "play" : "plays");
-const playCount = (plays) => `${number(plays)} ${playWord(plays)}`;
+export const playCount = (plays) => `${number(plays)} ${playWord(plays)}`;
 
 // Report dates have no time zone, so UTC here keeps them on the same day.
 const formatDay = (date) =>
   new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 export const formatDate = (date) => `${formatDay(date)} ${date.slice(0, 4)}`;
+
+/// Empty when the history covers the whole year.
+export const sinceText = (report) =>
+  report.partial_year ? `Recorded since ${formatDate(report.recording_started)}` : "";
+export const minutesUnit = (minutes) => `estimated ${minutes === 1 ? "minute" : "minutes"}`;
 
 // 0 becomes "12 am" and 15 becomes "3 pm".
 const formatHour = (hour) => `${hour % 12 || 12} ${hour < 12 ? "am" : "pm"}`;
@@ -21,7 +26,7 @@ const formatHour = (hour) => `${hour % 12 || 12} ${hour < 12 ? "am" : "pm"}`;
 export function fillSlides(report) {
   setText(".owner", `${report.username}’s`);
   setText(".year", String(report.year));
-  setText(".since", report.partial_year ? `Recorded since ${formatDate(report.recording_started)}` : "");
+  setText(".since", sinceText(report));
 
   fillMinutes(report);
   fillSongs(report.top_songs);
@@ -50,7 +55,7 @@ function setPlays(parent, plays) {
 
 function fillMinutes({ estimated_minutes: minutes, total_plays: plays }) {
   setText("#minutes .amount", number(minutes));
-  setText("#minutes .unit", `estimated ${minutes === 1 ? "minute" : "minutes"}`);
+  setText("#minutes .unit", minutesUnit(minutes));
   setText("#minutes .plays", playCount(plays));
 
   // Each wheel is a column of digits that ends on the right one. Those further right turn more,

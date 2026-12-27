@@ -103,6 +103,7 @@ mod tests {
             ("/slides.css", "text/css", "#intro"),
             ("/story.js", "text/javascript", "report.json"),
             ("/controls.js", "text/javascript", "startStory"),
+            ("/card.js", "text/javascript", "showCard"),
             ("/fill.js", "text/javascript", "fillSlides"),
             ("/page.js", "text/javascript", "setText"),
             ("/paths.js", "text/javascript", "makeTapes"),

@@ -7,7 +7,7 @@ pub struct WebFile {
     pub content: &'static [u8],
 }
 
-pub const FILES: [WebFile; 13] = [
+pub const FILES: [WebFile; 14] = [
     WebFile {
         path: "index.html",
         content_type: "text/html; charset=utf-8",
@@ -32,6 +32,11 @@ pub const FILES: [WebFile; 13] = [
         path: "controls.js",
         content_type: "text/javascript; charset=utf-8",
         content: include_bytes!("../web/controls.js"),
+    },
+    WebFile {
+        path: "card.js",
+        content_type: "text/javascript; charset=utf-8",
+        content: include_bytes!("../web/card.js"),
     },
     WebFile {
         path: "fill.js",

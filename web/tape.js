@@ -169,8 +169,15 @@ export function makeTape(layers, depth, build) {
   return { move, place };
 }
 
+/// Draws one line of tape in a still picture.
+export function drawTape(context, line, depth) {
+  // A picture is sharper than a slide, so a longer overlap would show as small teeth.
+  const strips = line.slice(1).map((point, index) => makeStrip(line[index], point, depth, 0.15));
+  drawStrips(context, strips.filter(Boolean).sort((a, b) => a.order - b.order));
+}
+
 // One flat piece of tape from a to b, with its light worked out from the way it faces.
-function makeStrip(a, b, depth) {
+function makeStrip(a, b, depth, overlap = 0.5) {
   const long = distance(a, b);
   if (long < 0.01) return null;
   const size = b[2] ?? 1;
@@ -184,7 +191,7 @@ function makeStrip(a, b, depth) {
     order: a[0] * depth[0] + a[1] * depth[1],
     color: SIDES[side][Math.round(Math.min(Math.max(bright, 0), 1) * (LEVELS - 1))],
     // A little longer than it is, so no gap shows between two pieces.
-    quad: [a[0] - tx * 0.5, a[1] - ty * 0.5, b[0] + tx * 0.5, b[1] + ty * 0.5, dx, dy],
+    quad: [a[0] - tx * overlap, a[1] - ty * overlap, b[0] + tx * overlap, b[1] + ty * overlap, dx, dy],
   };
 }
 
