@@ -46,6 +46,9 @@ The story starts with a choice: with or without sound. The slides then move on b
 All sounds are made in the browser, so there are no audio files and none of your music is played. An iPhone in silent
 mode mutes them too.
 
+The last slide has a "Save as image" button. It makes one tall picture of your minutes, top artists and top songs to
+share: hold it to save it on a phone, or press Download on a computer.
+
 If your device is set to reduce motion, the slides stand still and wait for you.
 
 ## Use your own data
@@ -135,7 +138,7 @@ docker compose up -d --force-recreate
 
 ## Static export
 
-An export is your year as 14 plain files. You can put them on any static web host, and visitors never touch your
+An export is your year as 15 plain files. You can put them on any static web host, and visitors never touch your
 server or database.
 
 With Docker, after the setup above:
