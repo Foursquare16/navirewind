@@ -15,7 +15,7 @@ and the hours you listen. It is one small program with no Navidrome plugin, no a
 This shows the demo. You only need Docker, no Navidrome:
 
 ```bash
-docker run --rm -p 127.0.0.1:4600:4600 ghcr.io/foursquare16/navirewind:1.1.0
+docker run --rm -p 127.0.0.1:4600:4600 ghcr.io/foursquare16/navirewind:1.1.1
 ```
 
 Open <http://localhost:4600>. Press Ctrl+C to stop.
@@ -228,7 +228,7 @@ docker compose run --rm navirewind report --year 2026
 ### Published image
 
 Each release is also published as an image for 64-bit Intel and AMD computers. To use it instead of building, replace
-`build: .` in `compose.yaml` with `image: ghcr.io/foursquare16/navirewind:1.1.0`. For other computers, such as a
+`build: .` in `compose.yaml` with `image: ghcr.io/foursquare16/navirewind:1.1.1`. For other computers, such as a
 Raspberry Pi, keep `build: .`.
 
 ## How it works
