@@ -14,9 +14,9 @@ const formatDay = (date) =>
   new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 export const formatDate = (date) => `${formatDay(date)} ${date.slice(0, 4)}`;
 
-/// Empty when the history covers the whole year.
+/// Empty when the history already ran on 1 January. An older start date says nothing about this year.
 export const sinceText = (report) =>
-  report.partial_year ? `Recorded since ${formatDate(report.recording_started)}` : "";
+  report.recording_started > `${report.year}-01-01` ? `Recorded since ${formatDate(report.recording_started)}` : "";
 export const minutesUnit = (minutes) => `estimated ${minutes === 1 ? "minute" : "minutes"}`;
 
 // 0 becomes "12 am" and 15 becomes "3 pm".

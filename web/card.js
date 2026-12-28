@@ -61,7 +61,8 @@ export function drawCard(report) {
 
   let y = write(context, `${report.username}’s`, 38, { size: 29, min: 19 });
   y = write(context, `${report.year} in music`, y, { size: 29 });
-  if (report.partial_year) y = write(context, sinceText(report), y + 2, { size: 14, weight: 600 });
+  const since = sinceText(report);
+  if (since) y = write(context, since, y + 2, { size: 14, weight: 600 });
 
   const lists = [
     { title: "Top artists", items: report.top_artists },

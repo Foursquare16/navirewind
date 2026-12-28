@@ -254,7 +254,7 @@ program.
 - A song with several artists or genres counts once for each of them.
 - The genre "Music" is left out, because it says nothing.
 - Ties are sorted by name.
-- If the recorded history does not cover the whole year, the slides show the date it starts.
+- If the recorded history starts after 1 January, the slides show that date.
 
 ## Limitations
 

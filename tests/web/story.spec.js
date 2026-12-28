@@ -51,6 +51,17 @@ test("opens the share card and goes back to the story", async ({ page }) => {
   await expect(page.locator("#save")).toBeFocused();
 });
 
+test("shows when the history starts only if that is during the year", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [recording_started, text] of [
+    ["2026-09-10", "Recorded since 10 September 2026"],
+    ["2025-12-03", ""],
+  ]) {
+    await start(page, { changes: { recording_started, partial_year: true } });
+    await expect(page.locator("#intro .since")).toHaveText(text);
+  }
+});
+
 test("starts when the browser blocks the font", async ({ page }) => {
   await page.route("**/*.woff2", (route) => route.abort());
   await start(page);
