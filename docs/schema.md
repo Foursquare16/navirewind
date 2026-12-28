@@ -26,22 +26,14 @@ The server has no `sqlite3` command, so Python's built-in `sqlite3` module does 
 
 `scrobbles.submission_time` is an integer: Unix time in seconds, UTC. Convert it to `TZ_NAME` before grouping.
 
-## History found
+## History
 
-| | |
-|---|---|
-| First scrobble | 2026-09-10 (IST) |
-| Latest scrobble | 2026-12-24 (IST) |
-| Total rows | 1,746 |
-| Rows in 2026 | 1,746 |
-
-The server was set up on 2026-09-08. The scrobble rows match the all-time play counts for every track, so no Navidrome plays are missing.
-
-**Mode: "2026 so far recorded", with the start date shown.** The history covers about three and a half months, not the full year.
+Rows start on the day Navidrome 0.59.0 or later was installed. If that is during the year, the slides show the date the
+history starts. In the snapshot, the rows matched the all-time play counts of every track.
 
 ## Things to handle
 
 - `media_file.genre` is empty for every played track. Genres must come from `media_file_tags` and `tag`. A track can have none or several.
-- A track can have several artists: 71 of 916 do.
+- A track can have several artists.
 - Deleting a track also deletes its scrobbles (`ON DELETE CASCADE`), so those plays vanish from later snapshots.
 - A few scrobbles are exact duplicates: same track, user and second.
