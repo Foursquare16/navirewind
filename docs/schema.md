@@ -15,7 +15,7 @@ The server has no `sqlite3` command, so Python's built-in `sqlite3` module does 
 | Table | Columns | Use |
 |---|---|---|
 | `scrobbles` | `id`, `media_file_id`, `user_id`, `submission_time` | One row per recorded play |
-| `media_file` | `id`, `title`, `artist`, `album`, `album_id`, `album_artist`, `duration`, `missing` | Track details. `duration` is in seconds (real) |
+| `media_file` | `id`, `title`, `artist`, `album`, `album_id`, `album_artist`, `duration` | Track details. `duration` is in seconds (real) |
 | `user` | `id`, `user_name` | Find the user to report on |
 | `media_file_artists` | `media_file_id`, `artist_id`, `role` | Every artist on a track. Use `role = 'artist'` |
 | `artist` | `id`, `name` | Artist names |
