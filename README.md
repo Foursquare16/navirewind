@@ -12,8 +12,16 @@ and the hours you listen. It is one small program with no Navidrome plugin, no a
 
 ## Quick start
 
-You need git and Docker with Compose. This builds the program and shows the demo, so no Navidrome is needed. The first
-build takes a minute or two.
+This shows the demo. You only need Docker, no Navidrome:
+
+```bash
+docker run --rm -p 127.0.0.1:4600:4600 ghcr.io/foursquare16/navirewind:1.1.0
+```
+
+Open <http://localhost:4600>. Press Ctrl+C to stop.
+
+That image is for 64-bit Intel and AMD computers. For other computers, and to [use your own data](#use-your-own-data),
+get the code and build it. You need git and Docker with Compose, and the first build takes a minute or two:
 
 ```bash
 git clone https://github.com/Foursquare16/navirewind.git
@@ -27,7 +35,7 @@ cd navirewind
 docker compose up
 ```
 
-Open <http://localhost:4600>. Press Ctrl+C to stop.
+This shows the same demo at the same address.
 
 Only this computer can open it. To see the demo on your phone, start it with
 `LISTEN=0.0.0.0:4600 docker compose up` and open `http://<the computer's IP address>:4600`.
@@ -61,7 +69,8 @@ A snapshot is a safe copy of the database. Do not use `cp` on a running Navidrom
 second file, `navidrome.db-wal`, and the copy would miss them. SQLite's backup includes them and only reads the
 original.
 
-On the machine that runs Navidrome, in the `navirewind` folder, create an empty file that only you can read:
+On the machine that runs Navidrome, in the `navirewind` folder from the [quick start](#quick-start), create an empty
+file that only you can read:
 
 ```bash
 install -m 600 /dev/null snapshot.db
@@ -233,8 +242,7 @@ navidrome.db --backup--> snapshot.db --SQL--> plays --> report (JSON) --+--> web
 3. `serve` keeps that report in memory and closes the database. `export` writes it to a file.
 
 It is written in Rust. The web page is plain HTML, CSS and JavaScript, without libraries, and is stored inside the
-program. The motion uses the browser's Web Animations API, the tape is drawn on canvases and the sounds come from the
-Web Audio API.
+program.
 [docs/schema.md](docs/schema.md) describes the Navidrome tables it reads.
 
 ## How your stats are counted
@@ -274,46 +282,7 @@ If you want a full dashboard with live statistics, look at [Spindle](https://git
 
 ## Development
 
-You need Rust 1.89 or later and a C compiler, because SQLite is compiled into the program.
-
-```bash
-cargo run -- demo
-```
-
-```bash
-DB_PATH=snapshot.db ND_USER=your-username cargo run -- serve --year 2026
-```
-
-Before a commit:
-
-```bash
-cargo test
-```
-
-```bash
-cargo clippy --all-targets -- -D warnings
-```
-
-```bash
-cargo fmt --check
-```
-
-The browser tests play the demo in Chromium and in WebKit, the engine of Safari. They need Node.js 20 or later. Set
-them up once:
-
-```bash
-cd tests/web && npm ci && npx playwright install chromium webkit
-```
-
-Then run them in `tests/web`:
-
-```bash
-npx playwright test
-```
-
-Playwright's WebKit is made for Ubuntu and Debian. If it does not start on your Linux, add `--project=chromium`.
-
-All tests use made-up data only.
+[CONTRIBUTING.md](CONTRIBUTING.md) shows how to run navirewind without Docker and how to run the tests.
 
 ## Licence
 
