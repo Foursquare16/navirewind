@@ -67,7 +67,8 @@ On the machine that runs Navidrome, in the `navirewind` folder, create an empty 
 install -m 600 /dev/null snapshot.db
 ```
 
-Then fill it, using the real path of your `navidrome.db`:
+Then fill it, using the real path of your `navidrome.db`. If Navidrome runs in Docker, the file is in the folder that
+is mounted as `/data`:
 
 ```bash
 sqlite3 -readonly /path/to/navidrome.db ".backup snapshot.db"
@@ -127,6 +128,14 @@ docker compose logs --tail 5
 To open it on your phone, set `LISTEN` to the computer's own LAN address, for example `192.168.1.10:4600`, and run
 the start command again. Read [Privacy and security](#privacy-and-security) first.
 
+It keeps running in the background, also after a restart of the computer. To stop it:
+
+```bash
+docker compose down
+```
+
+Your snapshot and settings stay.
+
 ### Refresh the data
 
 The report is built once, when the program starts, and a running container keeps using the file it started with. So
@@ -135,6 +144,23 @@ make a new snapshot with the same two commands as in step 1, then recreate the c
 ```bash
 docker compose up -d --force-recreate
 ```
+
+### Update to a new version
+
+Your snapshot and settings stay the same. Get the new version:
+
+```bash
+git pull
+```
+
+Then build and start it:
+
+```bash
+docker compose up -d --build
+```
+
+If you use the [published image](#published-image), change its version in `compose.yaml` and run `docker compose up -d`
+instead.
 
 ## Static export
 
@@ -172,7 +198,8 @@ Use a folder of its own. An export overwrites files with the same names and neve
 | `navirewind export --year <YEAR> --out <DIR>` | Writes your slides as files |
 | `navirewind report --year <YEAR>` | Prints your report as JSON |
 
-The program itself reads these environment variables. With Docker, `.env` sets them for you.
+The program itself reads these environment variables. With Docker, the Compose files and `.env`
+set them for you, and `LISTEN` in `.env` changes the port.
 
 | Variable | Used by | Meaning |
 |---|---|---|
