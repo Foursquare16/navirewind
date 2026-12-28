@@ -10,6 +10,9 @@ cargo run -- demo
 DB_PATH=snapshot.db ND_USER=your-username cargo run -- serve --year 2026
 ```
 
+Without Docker, everyone on your network can open the page, and there is no login. So do not run `serve` with real data
+on a public or shared network.
+
 Before a commit:
 
 ```bash

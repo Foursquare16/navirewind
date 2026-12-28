@@ -63,6 +63,8 @@ If your device is set to reduce motion, the slides stand still and wait for you.
 
 You need Navidrome 0.59.0 or later, because older versions do not record when each song was played.
 
+These commands are for Linux, the only system they are tested on. On Windows, run them inside WSL.
+
 ### 1. Make a snapshot
 
 A snapshot is a safe copy of the database. Do not use `cp` on a running Navidrome: recent plays can still be in a
